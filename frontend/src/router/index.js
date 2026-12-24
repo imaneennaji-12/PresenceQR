@@ -2,7 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [],
+  routes: [
+    { path: '/prof/seance', component: () => import('@/views/SeanceProfesseur.vue') },
+  ],
 })
 
 export default router

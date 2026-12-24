@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import healthRoutes from "./routes/health.routes.js";
 
 dotenv.config();
 
@@ -10,13 +11,10 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "PresenceQR API fonctionne correctement",
-  });
-});
+// Enregistrement des routes
+app.use("/api/health", healthRoutes);
 
+// Démarrage du serveur
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });

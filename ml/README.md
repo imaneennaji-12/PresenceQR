@@ -18,6 +18,9 @@ Tendance personnelle plus faible ; 18 % des étudiants décrochent à partir d�
 
 Les valeurs des coefficients sont des choix arbitraires, non mesurés.
 
+## Entités
+`sessions_*.csv` et `presences_*.csv` reprennent les noms `Session` et `Presence`. Une absence = aucune ligne `Presence`. Retard simulé : pointage plus de 10 minutes après le début (hypothèse). Séances de 2 h.
+
 ## Colonnes
 `taux_recent` (5 dernières séances), `taux_global`, `absences_consecutives`, `creneau_matin`, `creneau_soir`, cible `absent`.
 Les 3 premières séances d’un étudiant sont exclues (historique insuffisant).

@@ -26,8 +26,10 @@ const hypothesisB = {
 
 export function generate({ seed, hypothesis, groups = 6, perGroup = 35, modules = 4, weeks = 12 }) {
   const rng = createRng(seed)
-  const seances = [], presences = [], rows = []
-  let idSeance = 0, idStudent = 0
+  const sessions = [], presences = [], rows = []
+  const rngPointage = createRng(seed + 1) // séparé : ne modifie pas le tirage des absences
+  let idPresence = 0
+  let idSession = 0, idStudent = 0
   for (let g = 1; g <= groups; g++) {
     // Emploi du temps fixe du groupe : un jour et un créneau par module.
     const timetable = Array.from({ length: modules }, (_, m) =>
@@ -37,9 +39,15 @@ export function generate({ seed, hypothesis, groups = 6, perGroup = 35, modules 
     for (let w = 0; w < weeks; w++)
       for (const t of timetable) {
         const date = new Date(Date.UTC(2026, 8, 7 + 7 * w + t.jour - 1)).toISOString().slice(0, 10)
-        list.push({ id_seance: ++idSeance, id_groupe: g, ...t, semaine: w + 1, date })
+        const [h, m] = t.heure_debut.split(':').map(Number)
+        const fin = `${String(h + 2).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+        list.push({
+          id_session: ++idSession, id_enseignant: t.id_module, id_module: t.id_module, id_groupe: g,
+          date_heure_debut: `${date}T${t.heure_debut}`, date_heure_fin: `${date}T${fin}`, statut: 'CLOTUREE',
+          heure_debut: t.heure_debut, jour: t.jour, semaine: w + 1,
+        })
       }
-    seances.push(...list)
+    sessions.push(...list)
     for (let e = 0; e < perGroup; e++) {
       const s = hypothesis.student(rng)
       const id = ++idStudent
@@ -47,15 +55,25 @@ export function generate({ seed, hypothesis, groups = 6, perGroup = 35, modules 
       let streak = 0
       for (const seance of list) {
         const present = rng.next() >= sigmoid(hypothesis.logit({ s, seance, streak }))
-        const f = computeFeatures(history, seance.heure_debut)
-        if (f) rows.push({ id_etudiant: id, id_seance: seance.id_seance, ...f, absent: present ? 0 : 1 })
-        if (present) presences.push({ id_seance: seance.id_seance, id_etudiant: id })
+        const f = computeFeatures(history, seance.date_heure_debut)
+        if (f) rows.push({ id_etudiant: id, id_session: seance.id_session, ...f, absent: present ? 0 : 1 })
+        if (present) {
+          const minutes = rngPointage.int(0, 14)
+          const [h, m] = seance.heure_debut.split(':').map(Number)
+          const total = h * 60 + m + minutes
+          const heure = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+          presences.push({
+            id_presence: ++idPresence, id_session: seance.id_session, id_etudiant: id,
+            date_heure_pointage: `${seance.date_heure_debut.slice(0, 10)}T${heure}`,
+            statut: minutes > 10 ? 'RETARD' : 'PRESENT',
+          })
+        }
         history.push(present)
         streak = present ? 0 : streak + 1
       }
     }
   }
-  return { seances, presences, rows, studentCount: idStudent }
+  return { sessions, presences, rows, studentCount: idStudent }
 }
 
 /** Découpage par étudiant (70/15/15) après mélange : aucun étudiant dans deux parties. */
@@ -78,10 +96,10 @@ function main() {
   const splits = assignSplits(sets.A.studentCount, 7)
   sets.A.rows.forEach((r) => (r.split = splits.get(r.id_etudiant)))
   sets.B.rows.forEach((r) => (r.split = 'test_B'))
-  const cols = ['id_etudiant', 'id_seance', ...FEATURES, 'absent', 'split']
+  const cols = ['id_etudiant', 'id_session', ...FEATURES, 'absent', 'split']
   for (const [name, d] of Object.entries(sets)) {
-    writeFileSync(`data/seances_${name}.csv`, csv(d.seances, ['id_seance', 'id_module', 'id_groupe', 'date', 'heure_debut']))
-    writeFileSync(`data/presences_${name}.csv`, csv(d.presences, ['id_seance', 'id_etudiant']))
+    writeFileSync(`data/sessions_${name}.csv`, csv(d.sessions, ['id_session', 'id_enseignant', 'id_module', 'id_groupe', 'date_heure_debut', 'date_heure_fin', 'statut']))
+    writeFileSync(`data/presences_${name}.csv`, csv(d.presences, ['id_presence', 'id_session', 'id_etudiant', 'date_heure_pointage', 'statut']))
     writeFileSync(`data/dataset_${name}.csv`, csv(d.rows, cols))
     for (const split of new Set(d.rows.map((r) => r.split))) {
       const part = d.rows.filter((r) => r.split === split)

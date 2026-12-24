@@ -1,4 +1,4 @@
-id_etudiant,id_seance,taux_recent,taux_global,absences_consecutives,creneau_matin,creneau_soir,absent,split
+id_etudiant,id_session,taux_recent,taux_global,absences_consecutives,creneau_matin,creneau_soir,absent,split
 1,4,1,1,0,0,0,0,test_B
 1,5,1,1,0,1,0,0,test_B
 1,6,1,1,0,0,0,0,test_B

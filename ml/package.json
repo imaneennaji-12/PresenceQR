@@ -1,0 +1,6 @@
+{
+  "name": "presenceqr-ml",
+  "private": true,
+  "type": "module",
+  "scripts": { "data": "node src/generate.js", "test": "node --test" }
+}

@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import healthRoutes from "./routes/health.routes.js";
+import brancherAuth from "./auth/auth.setup.js";
+
 
 dotenv.config();
 
@@ -9,7 +11,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json());
+brancherAuth(app); // ajoute le login (et la lecture du JSON)
 
 // Enregistrement des routes
 app.use("/api/health", healthRoutes);

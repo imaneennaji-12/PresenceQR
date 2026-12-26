@@ -7,11 +7,16 @@ import './auth.css'
 const router = useRouter()
 const u = ref(null)
 onMounted(async () => {
-  const r = await fetch('/api/auth/moi')
+  const r = await fetch('/api/auth/moi', {
+    credentials: 'include',
+  })
   if (r.ok) u.value = await r.json()
 })
 async function deconnexion() {
-  await fetch('/api/auth/logout', { method: 'POST' })
+  await fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+  })
   router.push('/login')
 }
 </script>

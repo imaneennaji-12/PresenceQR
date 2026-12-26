@@ -19,6 +19,7 @@ async function valider() {
   }
   const r = await fetch('/api/auth/mot-de-passe', {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ancien: ancien.value, nouveau: nouveau.value }),
   })
@@ -33,12 +34,18 @@ async function valider() {
     <form class="auth-carte" @submit.prevent="valider">
       <h1>Changer le mot de passe</h1>
       <p>Choisissez un mot de passe connu de vous seul.</p>
-      <label>Ancien mot de passe
-        <input v-model="ancien" type="password" autocomplete="current-password" required /></label>
-      <label>Nouveau (8 caractères minimum)
-        <input v-model="nouveau" type="password" autocomplete="new-password" minlength="8" required /></label>
-      <label>Confirmation
-        <input v-model="confirmation" type="password" autocomplete="new-password" required /></label>
+      <label
+        >Ancien mot de passe
+        <input v-model="ancien" type="password" autocomplete="current-password" required
+      /></label>
+      <label
+        >Nouveau (8 caractères minimum)
+        <input v-model="nouveau" type="password" autocomplete="new-password" minlength="8" required
+      /></label>
+      <label
+        >Confirmation
+        <input v-model="confirmation" type="password" autocomplete="new-password" required
+      /></label>
       <p v-if="erreur" class="auth-erreur" role="alert">{{ erreur }}</p>
       <button class="auth-bouton">Enregistrer</button>
     </form>

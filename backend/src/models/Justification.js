@@ -5,94 +5,157 @@ class Justification {
   static async findAll() {
     const query = `
       SELECT
-        id, seance_id, etudiant_id, motif,
-        statut, commentaire_enseignant,
-        traite_par_id, traite_le, created_at
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
       FROM justifications
-      ORDER BY created_at DESC
+      ORDER BY date_depot DESC
     `;
 
     const result = await pool.query(query);
+
     return result.rows;
   }
 
   // Rechercher une justification par son identifiant
-  static async findById(id) {
+  static async findById(idJustification) {
     const query = `
-      SELECT *
+      SELECT
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
       FROM justifications
-      WHERE id = $1
+      WHERE id_justification = $1
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idJustification]);
+
     return result.rows[0] || null;
   }
 
   // Récupérer les justifications d'un étudiant
-  static async findByEtudiant(etudiantId) {
+  static async findByEtudiant(idEtudiant) {
     const query = `
-      SELECT *
+      SELECT
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
       FROM justifications
-      WHERE etudiant_id = $1
-      ORDER BY created_at DESC
+      WHERE id_etudiant = $1
+      ORDER BY date_depot DESC
     `;
 
-    const result = await pool.query(query, [etudiantId]);
+    const result = await pool.query(query, [idEtudiant]);
+
     return result.rows;
   }
 
   // Récupérer les justifications d'une séance
-  static async findBySeance(seanceId) {
+  static async findBySeance(idSession) {
     const query = `
-      SELECT *
+      SELECT
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
       FROM justifications
-      WHERE seance_id = $1
-      ORDER BY created_at DESC
+      WHERE id_session = $1
+      ORDER BY date_depot DESC
     `;
 
-    const result = await pool.query(query, [seanceId]);
+    const result = await pool.query(query, [idSession]);
+
     return result.rows;
   }
 
   // Créer une justification
-  static async create({ seanceId, etudiantId, motif }) {
+  static async create({ idSession, idEtudiant, motif }) {
     const query = `
       INSERT INTO justifications (
-        seance_id,
-        etudiant_id,
+        id_session,
+        id_etudiant,
         motif
       )
       VALUES ($1, $2, $3)
-      RETURNING *
+      RETURNING
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
     `;
 
-    const values = [seanceId, etudiantId, motif];
+    const values = [idSession, idEtudiant, motif];
 
     const result = await pool.query(query, values);
+
     return result.rows[0];
   }
 
   // Traiter une justification
   static async traiter({
-    id,
+    idJustification,
     statut,
     commentaireEnseignant = null,
-    traiteParId,
+    idEnseignantTraitement,
   }) {
     const query = `
       UPDATE justifications
       SET
         statut = $1,
         commentaire_enseignant = $2,
-        traite_par_id = $3,
-        traite_le = CURRENT_TIMESTAMP
-      WHERE id = $4 AND statut = 'en_attente'
-      RETURNING *
+        id_enseignant_traitement = $3,
+        date_traitement = CURRENT_TIMESTAMP
+      WHERE id_justification = $4
+        AND statut = 'en_attente'
+      RETURNING
+        id_justification,
+        id_session,
+        id_etudiant,
+        motif,
+        statut,
+        commentaire_enseignant,
+        id_enseignant_traitement,
+        date_traitement,
+        date_depot
     `;
 
-    const values = [statut, commentaireEnseignant, traiteParId, id];
+    const values = [
+      statut,
+      commentaireEnseignant,
+      idEnseignantTraitement,
+      idJustification,
+    ];
 
     const result = await pool.query(query, values);
+
     return result.rows[0] || null;
   }
 }

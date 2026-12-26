@@ -1,22 +1,22 @@
 import pool from "../config/database.js";
 
 class Groupe {
-  // Récupérer tous les groupes
+  // Récupérer tous les groupes avec le nombre d'étudiants
   static async findAll() {
     const query = `
       SELECT
-        g.id,
-        g.code,
-        g.nom,
-        g.actif,
-        g.created_at,
-        COUNT(u.id)::int AS nombre_etudiants
+        g.id_groupe,
+        g.code_groupe,
+        g.nom_groupe,
+        g.est_actif,
+        g.date_creation,
+        COUNT(u.id_utilisateur)::int AS nombre_etudiants
       FROM groupes g
       LEFT JOIN utilisateurs u
-        ON u.groupe_id = g.id
+        ON u.id_groupe = g.id_groupe
         AND u.role = 'etudiant'
-      GROUP BY g.id
-      ORDER BY g.id
+      GROUP BY g.id_groupe
+      ORDER BY g.id_groupe
     `;
 
     const result = await pool.query(query);
@@ -25,60 +25,69 @@ class Groupe {
   }
 
   // Rechercher un groupe par son identifiant
-  static async findById(id) {
+  static async findById(idGroupe) {
     const query = `
       SELECT
-        g.id,
-        g.code,
-        g.nom,
-        g.actif,
-        g.created_at,
-        COUNT(u.id)::int AS nombre_etudiants
+        g.id_groupe,
+        g.code_groupe,
+        g.nom_groupe,
+        g.est_actif,
+        g.date_creation,
+        COUNT(u.id_utilisateur)::int AS nombre_etudiants
       FROM groupes g
       LEFT JOIN utilisateurs u
-        ON u.groupe_id = g.id
+        ON u.id_groupe = g.id_groupe
         AND u.role = 'etudiant'
-      WHERE g.id = $1
-      GROUP BY g.id
+      WHERE g.id_groupe = $1
+      GROUP BY g.id_groupe
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idGroupe]);
 
     return result.rows[0] || null;
   }
 
   // Rechercher un groupe par son code
-  static async findByCode(code) {
+  static async findByCode(codeGroupe) {
     const query = `
-      SELECT id, code, nom, actif, created_at
+      SELECT
+        id_groupe,
+        code_groupe,
+        nom_groupe,
+        est_actif,
+        date_creation
       FROM groupes
-      WHERE code = $1
+      WHERE code_groupe = $1
     `;
 
-    const result = await pool.query(query, [code]);
+    const result = await pool.query(query, [codeGroupe]);
 
     return result.rows[0] || null;
   }
 
   // Créer un groupe avec un code généré automatiquement
-  // Créer un groupe avec un code généré automatiquement par PostgreSQL
-  static async create({ nom }) {
+  static async create({ nomGroupe }) {
     const query = `
-    INSERT INTO groupes (nom)
-    VALUES ($1)
-    RETURNING id, code, nom, actif, created_at
-  `;
+      INSERT INTO groupes (nom_groupe)
+      VALUES ($1)
+      RETURNING
+        id_groupe,
+        code_groupe,
+        nom_groupe,
+        est_actif,
+        date_creation
+    `;
 
-    const result = await pool.query(query, [nom]);
+    const result = await pool.query(query, [nomGroupe]);
 
     return result.rows[0];
   }
 
   // Modifier un groupe
-  static async update(id, fields) {
+  static async update(idGroupe, fields) {
     const allowedFields = {
-      nom: "nom",
-      actif: "actif",
+      nomGroupe: "nom_groupe",
+      estActif: "est_actif",
     };
 
     const updates = [];
@@ -96,16 +105,21 @@ class Groupe {
     }
 
     if (updates.length === 0) {
-      return this.findById(id);
+      return this.findById(idGroupe);
     }
 
-    values.push(id);
+    values.push(idGroupe);
 
     const query = `
       UPDATE groupes
       SET ${updates.join(", ")}
-      WHERE id = $${values.length}
-      RETURNING id, code, nom, actif, created_at
+      WHERE id_groupe = $${values.length}
+      RETURNING
+        id_groupe,
+        code_groupe,
+        nom_groupe,
+        est_actif,
+        date_creation
     `;
 
     const result = await pool.query(query, values);

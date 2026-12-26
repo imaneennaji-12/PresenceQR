@@ -5,19 +5,19 @@ class Seance {
   static async findAll() {
     const query = `
       SELECT
-        id,
-        module_id,
-        groupe_id,
-        enseignant_id,
-        intitule,
-        debut,
-        fin,
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
         statut,
         delai_grace_minutes,
         seuil_retard_minutes,
-        created_at
+        date_creation
       FROM seances
-      ORDER BY debut DESC
+      ORDER BY date_heure_debut DESC
     `;
 
     const result = await pool.query(query);
@@ -26,79 +26,123 @@ class Seance {
   }
 
   // Rechercher une séance par son identifiant
-  static async findById(id) {
+  static async findById(idSession) {
     const query = `
-      SELECT *
+      SELECT
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
+        statut,
+        delai_grace_minutes,
+        seuil_retard_minutes,
+        date_creation
       FROM seances
-      WHERE id = $1
+      WHERE id_session = $1
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idSession]);
 
     return result.rows[0] || null;
   }
 
   // Récupérer les séances d'un enseignant
-  static async findByEnseignant(enseignantId) {
+  static async findByEnseignant(idEnseignant) {
     const query = `
-      SELECT *
+      SELECT
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
+        statut,
+        delai_grace_minutes,
+        seuil_retard_minutes,
+        date_creation
       FROM seances
-      WHERE enseignant_id = $1
-      ORDER BY debut DESC
+      WHERE id_enseignant = $1
+      ORDER BY date_heure_debut DESC
     `;
 
-    const result = await pool.query(query, [enseignantId]);
+    const result = await pool.query(query, [idEnseignant]);
 
     return result.rows;
   }
 
   // Récupérer les séances d'un groupe
-  static async findByGroupe(groupeId) {
+  static async findByGroupe(idGroupe) {
     const query = `
-      SELECT *
+      SELECT
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
+        statut,
+        delai_grace_minutes,
+        seuil_retard_minutes,
+        date_creation
       FROM seances
-      WHERE groupe_id = $1
-      ORDER BY debut DESC
+      WHERE id_groupe = $1
+      ORDER BY date_heure_debut DESC
     `;
 
-    const result = await pool.query(query, [groupeId]);
+    const result = await pool.query(query, [idGroupe]);
 
     return result.rows;
   }
 
   // Créer une séance
   static async create({
-    moduleId,
-    groupeId,
-    enseignantId,
-    intitule,
-    debut,
-    fin,
+    idModule,
+    idGroupe,
+    idEnseignant,
+    nomSession,
+    dateHeureDebut,
+    dateHeureFin,
     delaiGraceMinutes = 0,
     seuilRetardMinutes = 15,
   }) {
     const query = `
       INSERT INTO seances (
-        module_id,
-        groupe_id,
-        enseignant_id,
-        intitule,
-        debut,
-        fin,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
         delai_grace_minutes,
         seuil_retard_minutes
       )
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      RETURNING *
+      RETURNING
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
+        statut,
+        delai_grace_minutes,
+        seuil_retard_minutes,
+        date_creation
     `;
 
     const values = [
-      moduleId,
-      groupeId,
-      enseignantId,
-      intitule,
-      debut,
-      fin,
+      idModule,
+      idGroupe,
+      idEnseignant,
+      nomSession,
+      dateHeureDebut,
+      dateHeureFin,
       delaiGraceMinutes,
       seuilRetardMinutes,
     ];
@@ -109,13 +153,13 @@ class Seance {
   }
 
   // Modifier une séance
-  static async update(id, fields) {
+  static async update(idSession, fields) {
     const allowedFields = {
-      moduleId: "module_id",
-      groupeId: "groupe_id",
-      intitule: "intitule",
-      debut: "debut",
-      fin: "fin",
+      idModule: "id_module",
+      idGroupe: "id_groupe",
+      nomSession: "nom_session",
+      dateHeureDebut: "date_heure_debut",
+      dateHeureFin: "date_heure_fin",
       delaiGraceMinutes: "delai_grace_minutes",
       seuilRetardMinutes: "seuil_retard_minutes",
     };
@@ -135,16 +179,27 @@ class Seance {
     }
 
     if (updates.length === 0) {
-      return this.findById(id);
+      return this.findById(idSession);
     }
 
-    values.push(id);
+    values.push(idSession);
 
     const query = `
       UPDATE seances
       SET ${updates.join(", ")}
-      WHERE id = $${values.length}
-      RETURNING *
+      WHERE id_session = $${values.length}
+      RETURNING
+        id_session,
+        id_module,
+        id_groupe,
+        id_enseignant,
+        nom_session,
+        date_heure_debut,
+        date_heure_fin,
+        statut,
+        delai_grace_minutes,
+        seuil_retard_minutes,
+        date_creation
     `;
 
     const result = await pool.query(query, values);

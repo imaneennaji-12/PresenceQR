@@ -5,13 +5,13 @@ class Module {
   static async findAll() {
     const query = `
       SELECT
-        id,
-        code,
-        intitule,
-        actif,
-        created_at
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
       FROM modules
-      ORDER BY id
+      ORDER BY id_module
     `;
 
     const result = await pool.query(query);
@@ -20,59 +20,64 @@ class Module {
   }
 
   // Rechercher un module par son identifiant
-  static async findById(id) {
+  static async findById(idModule) {
     const query = `
       SELECT
-        id,
-        code,
-        intitule,
-        actif,
-        created_at
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
       FROM modules
-      WHERE id = $1
+      WHERE id_module = $1
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idModule]);
 
     return result.rows[0] || null;
   }
 
   // Rechercher un module par son code
-  static async findByCode(code) {
+  static async findByCode(codeModule) {
     const query = `
       SELECT
-        id,
-        code,
-        intitule,
-        actif,
-        created_at
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
       FROM modules
-      WHERE code = $1
+      WHERE code_module = $1
     `;
 
-    const result = await pool.query(query, [code]);
+    const result = await pool.query(query, [codeModule]);
 
     return result.rows[0] || null;
   }
 
   // Créer un module avec un code généré automatiquement par PostgreSQL
-  static async create({ intitule }) {
+  static async create({ nomModule }) {
     const query = `
-      INSERT INTO modules (intitule)
+      INSERT INTO modules (nom_module)
       VALUES ($1)
-      RETURNING id, code, intitule, actif, created_at
+      RETURNING
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
     `;
 
-    const result = await pool.query(query, [intitule]);
+    const result = await pool.query(query, [nomModule]);
 
     return result.rows[0];
   }
 
   // Modifier un module
-  static async update(id, fields) {
+  static async update(idModule, fields) {
     const allowedFields = {
-      intitule: "intitule",
-      actif: "actif",
+      nomModule: "nom_module",
+      estActif: "est_actif",
     };
 
     const updates = [];
@@ -90,16 +95,21 @@ class Module {
     }
 
     if (updates.length === 0) {
-      return this.findById(id);
+      return this.findById(idModule);
     }
 
-    values.push(id);
+    values.push(idModule);
 
     const query = `
       UPDATE modules
       SET ${updates.join(", ")}
-      WHERE id = $${values.length}
-      RETURNING id, code, intitule, actif, created_at
+      WHERE id_module = $${values.length}
+      RETURNING
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
     `;
 
     const result = await pool.query(query, values);
@@ -108,15 +118,20 @@ class Module {
   }
 
   // Désactiver un module
-  static async deactivate(id) {
+  static async deactivate(idModule) {
     const query = `
       UPDATE modules
-      SET actif = FALSE
-      WHERE id = $1
-      RETURNING id, code, intitule, actif, created_at
+      SET est_actif = FALSE
+      WHERE id_module = $1
+      RETURNING
+        id_module,
+        code_module,
+        nom_module,
+        est_actif,
+        date_creation
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idModule]);
 
     return result.rows[0] || null;
   }

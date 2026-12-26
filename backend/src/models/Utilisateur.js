@@ -2,16 +2,22 @@ import pool from "../config/database.js";
 
 class Utilisateur {
   // Rechercher un utilisateur par son identifiant
-  static async findById(id) {
+  static async findById(idUtilisateur) {
     const query = `
       SELECT
-        id, nom, email, role, groupe_id,
-        actif, doit_changer_mot_de_passe, created_at
+        id_utilisateur,
+        nom,
+        email,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
       FROM utilisateurs
-      WHERE id = $1
+      WHERE id_utilisateur = $1
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [idUtilisateur]);
 
     return result.rows[0] || null;
   }
@@ -20,7 +26,16 @@ class Utilisateur {
   // Le hash est nécessaire pour vérifier le mot de passe au login.
   static async findByEmail(email) {
     const query = `
-      SELECT *
+      SELECT
+        id_utilisateur,
+        nom,
+        email,
+        mot_de_passe_hash,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
       FROM utilisateurs
       WHERE email = $1
     `;
@@ -34,10 +49,16 @@ class Utilisateur {
   static async findAll() {
     const query = `
       SELECT
-        id, nom, email, role, groupe_id,
-        actif, doit_changer_mot_de_passe, created_at
+        id_utilisateur,
+        nom,
+        email,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
       FROM utilisateurs
-      ORDER BY id
+      ORDER BY id_utilisateur
     `;
 
     const result = await pool.query(query);
@@ -46,34 +67,42 @@ class Utilisateur {
   }
 
   // Créer un nouvel utilisateur
-  static async create({ nom, email, motDePasseHash, role, groupeId = null }) {
+  static async create({ nom, email, motDePasseHash, role, idGroupe = null }) {
     const query = `
       INSERT INTO utilisateurs (
         nom,
         email,
         mot_de_passe_hash,
         role,
-        groupe_id
+        id_groupe
       )
       VALUES ($1, $2, $3, $4, $5)
       RETURNING
-        id, nom, email, role, groupe_id,
-        actif, doit_changer_mot_de_passe, created_at
+        id_utilisateur,
+        nom,
+        email,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
     `;
 
-    const values = [nom, email, motDePasseHash, role, groupeId];
+    const values = [nom, email, motDePasseHash, role, idGroupe];
 
     const result = await pool.query(query, values);
 
     return result.rows[0];
   }
+
   // Modifier les informations d'un utilisateur
-  static async update(id, fields) {
+  static async update(idUtilisateur, fields) {
     const allowedFields = {
       nom: "nom",
       email: "email",
       role: "role",
-      groupeId: "groupe_id",
+      idGroupe: "id_groupe",
+      estActif: "est_actif",
       doitChangerMotDePasse: "doit_changer_mot_de_passe",
     };
 
@@ -93,36 +122,49 @@ class Utilisateur {
 
     // Aucun champ à modifier
     if (updates.length === 0) {
-      return this.findById(id);
+      return this.findById(idUtilisateur);
     }
 
-    values.push(id);
+    values.push(idUtilisateur);
 
     const query = `
-    UPDATE utilisateurs
-    SET ${updates.join(", ")}
-    WHERE id = $${values.length}
-    RETURNING
-      id, nom, email, role, groupe_id,
-      actif, doit_changer_mot_de_passe, created_at
-  `;
+      UPDATE utilisateurs
+      SET ${updates.join(", ")}
+      WHERE id_utilisateur = $${values.length}
+      RETURNING
+        id_utilisateur,
+        nom,
+        email,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
+    `;
 
     const result = await pool.query(query, values);
 
     return result.rows[0] || null;
   }
-  // Désactiver un compte utilisateur
-  static async deactivate(id) {
-    const query = `
-    UPDATE utilisateurs
-    SET actif = FALSE
-    WHERE id = $1
-    RETURNING
-      id, nom, email, role, groupe_id,
-      actif, doit_changer_mot_de_passe, created_at
-  `;
 
-    const result = await pool.query(query, [id]);
+  // Désactiver un compte utilisateur
+  static async deactivate(idUtilisateur) {
+    const query = `
+      UPDATE utilisateurs
+      SET est_actif = FALSE
+      WHERE id_utilisateur = $1
+      RETURNING
+        id_utilisateur,
+        nom,
+        email,
+        role,
+        id_groupe,
+        est_actif,
+        doit_changer_mot_de_passe,
+        date_creation
+    `;
+
+    const result = await pool.query(query, [idUtilisateur]);
 
     return result.rows[0] || null;
   }

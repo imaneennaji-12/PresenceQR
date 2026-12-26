@@ -2,70 +2,76 @@ import pool from "../config/database.js";
 
 class EnseignantModule {
   // Récupérer les modules d'un enseignant
-  static async findByEnseignant(enseignantId) {
+  static async findByEnseignant(idEnseignant) {
     const query = `
       SELECT
-        em.enseignant_id,
-        em.module_id,
-        m.code,
-        m.intitule
+        em.id_enseignant,
+        em.id_module,
+        m.code_module,
+        m.nom_module
       FROM enseignant_modules em
-      JOIN modules m ON m.id = em.module_id
-      WHERE em.enseignant_id = $1
-      ORDER BY m.intitule
+      JOIN modules m
+        ON m.id_module = em.id_module
+      WHERE em.id_enseignant = $1
+      ORDER BY m.nom_module
     `;
 
-    const result = await pool.query(query, [enseignantId]);
+    const result = await pool.query(query, [idEnseignant]);
 
     return result.rows;
   }
 
   // Récupérer les enseignants d'un module
-  static async findByModule(moduleId) {
+  static async findByModule(idModule) {
     const query = `
       SELECT
-        em.enseignant_id,
-        em.module_id,
+        em.id_enseignant,
+        em.id_module,
         u.nom,
         u.email
       FROM enseignant_modules em
-      JOIN utilisateurs u ON u.id = em.enseignant_id
-      WHERE em.module_id = $1
+      JOIN utilisateurs u
+        ON u.id_utilisateur = em.id_enseignant
+      WHERE em.id_module = $1
       ORDER BY u.nom
     `;
 
-    const result = await pool.query(query, [moduleId]);
+    const result = await pool.query(query, [idModule]);
 
     return result.rows;
   }
 
   // Associer un enseignant à un module
-  static async create({ enseignantId, moduleId }) {
+  static async create({ idEnseignant, idModule }) {
     const query = `
       INSERT INTO enseignant_modules (
-        enseignant_id,
-        module_id
+        id_enseignant,
+        id_module
       )
       VALUES ($1, $2)
-      ON CONFLICT (enseignant_id, module_id) DO NOTHING
-      RETURNING enseignant_id, module_id
+      ON CONFLICT (id_enseignant, id_module) DO NOTHING
+      RETURNING
+        id_enseignant,
+        id_module
     `;
 
-    const result = await pool.query(query, [enseignantId, moduleId]);
+    const result = await pool.query(query, [idEnseignant, idModule]);
 
     return result.rows[0] || null;
   }
 
   // Retirer l'association entre un enseignant et un module
-  static async delete(enseignantId, moduleId) {
+  static async delete(idEnseignant, idModule) {
     const query = `
       DELETE FROM enseignant_modules
-      WHERE enseignant_id = $1
-        AND module_id = $2
-      RETURNING enseignant_id, module_id
+      WHERE id_enseignant = $1
+        AND id_module = $2
+      RETURNING
+        id_enseignant,
+        id_module
     `;
 
-    const result = await pool.query(query, [enseignantId, moduleId]);
+    const result = await pool.query(query, [idEnseignant, idModule]);
 
     return result.rows[0] || null;
   }

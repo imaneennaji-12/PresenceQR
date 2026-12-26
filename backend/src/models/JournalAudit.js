@@ -1,50 +1,52 @@
 import pool from "../config/database.js";
 
 class JournalAudit {
-  // Consulter les événements du journal
+  // Consulter tous les événements du journal
   static async findAll() {
     const query = `
       SELECT
-        id,
-        auteur_id,
+        id_audit,
+        id_auteur,
         action,
         table_concernee,
         enregistrement_id,
         ancienne_valeur,
         nouvelle_valeur,
-        created_at
+        date_creation
       FROM journal_audit
-      ORDER BY created_at DESC
+      ORDER BY date_creation DESC
     `;
 
     const result = await pool.query(query);
+
     return result.rows;
   }
 
   // Consulter les événements d'un auteur
-  static async findByAuteur(auteurId) {
+  static async findByAuteur(idAuteur) {
     const query = `
       SELECT
-        id,
-        auteur_id,
+        id_audit,
+        id_auteur,
         action,
         table_concernee,
         enregistrement_id,
         ancienne_valeur,
         nouvelle_valeur,
-        created_at
+        date_creation
       FROM journal_audit
-      WHERE auteur_id = $1
-      ORDER BY created_at DESC
+      WHERE id_auteur = $1
+      ORDER BY date_creation DESC
     `;
 
-    const result = await pool.query(query, [auteurId]);
+    const result = await pool.query(query, [idAuteur]);
+
     return result.rows;
   }
 
   // Ajouter un événement au journal
   static async create({
-    auteurId = null,
+    idAuteur = null,
     action,
     tableConcernee,
     enregistrementId = null,
@@ -53,7 +55,7 @@ class JournalAudit {
   }) {
     const query = `
       INSERT INTO journal_audit (
-        auteur_id,
+        id_auteur,
         action,
         table_concernee,
         enregistrement_id,
@@ -61,11 +63,19 @@ class JournalAudit {
         nouvelle_valeur
       )
       VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *
+      RETURNING
+        id_audit,
+        id_auteur,
+        action,
+        table_concernee,
+        enregistrement_id,
+        ancienne_valeur,
+        nouvelle_valeur,
+        date_creation
     `;
 
     const values = [
-      auteurId,
+      idAuteur,
       action,
       tableConcernee,
       enregistrementId,
@@ -74,6 +84,7 @@ class JournalAudit {
     ];
 
     const result = await pool.query(query, values);
+
     return result.rows[0];
   }
 }

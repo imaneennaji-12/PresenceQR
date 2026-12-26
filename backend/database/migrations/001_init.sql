@@ -1,204 +1,329 @@
 
--- =====================================================
+-- ============================================================
 -- PROJET : PRESENCEQR
--- DATABASE : PostgreSQL 17
--- MIGRATION : 001_init.sql
--- DESCRIPTION : Creation initiale des tables
--- =====================================================
+-- FICHIER : 001_initialisation_complete.sql
+-- BASE DE DONNEES : PostgreSQL 17
+-- DESCRIPTION : Initialisation complete de la base de donnees
+-- ============================================================
 
 BEGIN;
 
--- =====================================================
--- 1. GROUPES
--- =====================================================
+-- ============================================================
+-- 1. TABLE : GROUPES
+-- ============================================================
 
 CREATE TABLE groupes (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    code TEXT GENERATED ALWAYS AS
-        ('GRP-' || LPAD(id::TEXT, 6, '0')) STORED UNIQUE,
-    nom VARCHAR(100) NOT NULL UNIQUE,
-    actif BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id_groupe BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    code_groupe TEXT GENERATED ALWAYS AS (
+        'GRP-' || LPAD(id_groupe::TEXT, 6, '0')
+    ) STORED,
+
+    nom_groupe VARCHAR(150) NOT NULL UNIQUE,
+
+    est_actif BOOLEAN NOT NULL DEFAULT TRUE,
+
+    date_creation TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- =====================================================
--- 2. MODULES
--- =====================================================
+
+-- ============================================================
+-- 2. TABLE : MODULES
+-- ============================================================
 
 CREATE TABLE modules (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    code TEXT GENERATED ALWAYS AS
-        ('MOD-' || LPAD(id::TEXT, 6, '0')) STORED UNIQUE,
-    intitule VARCHAR(150) NOT NULL UNIQUE,
-    actif BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id_module BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    code_module TEXT GENERATED ALWAYS AS (
+        'MOD-' || LPAD(id_module::TEXT, 6, '0')
+    ) STORED,
+
+    nom_module VARCHAR(150) NOT NULL UNIQUE,
+
+    est_actif BOOLEAN NOT NULL DEFAULT TRUE,
+
+    date_creation TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- =====================================================
--- 3. UTILISATEURS
--- =====================================================
+
+-- ============================================================
+-- 3. TABLE : UTILISATEURS
+-- ============================================================
 
 CREATE TABLE utilisateurs (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nom VARCHAR(120) NOT NULL,
-    email VARCHAR(180) NOT NULL UNIQUE,
+    id_utilisateur BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    nom VARCHAR(150) NOT NULL,
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+
     mot_de_passe_hash TEXT NOT NULL,
 
-    role VARCHAR(20) NOT NULL DEFAULT 'etudiant'
-        CHECK (role IN (
-            'etudiant',
-            'enseignant',
-            'administrateur'
-        )),
+    role VARCHAR(30) NOT NULL,
 
-    groupe_id BIGINT REFERENCES groupes(id),
-    actif BOOLEAN NOT NULL DEFAULT TRUE,
-    doit_changer_mot_de_passe BOOLEAN NOT NULL DEFAULT TRUE,
+    id_groupe BIGINT,
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    est_actif BOOLEAN NOT NULL DEFAULT TRUE,
 
-    CONSTRAINT ck_groupe_etudiant CHECK (
-        role <> 'etudiant' OR groupe_id IS NOT NULL
-    )
+    doit_changer_mot_de_passe BOOLEAN NOT NULL DEFAULT FALSE,
+
+    date_creation TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_utilisateurs_groupe
+        FOREIGN KEY (id_groupe)
+        REFERENCES groupes(id_groupe),
+
+    CONSTRAINT chk_utilisateurs_role
+        CHECK (role IN ('etudiant', 'enseignant', 'administrateur')),
+
+    CONSTRAINT chk_etudiant_groupe
+        CHECK (role <> 'etudiant' OR id_groupe IS NOT NULL)
 );
 
--- =====================================================
--- 4. ENSEIGNANTS ET MODULES
--- =====================================================
+
+-- ============================================================
+-- 4. TABLE : ENSEIGNANT_MODULES
+-- Relation plusieurs-a-plusieurs entre enseignants et modules
+-- ============================================================
 
 CREATE TABLE enseignant_modules (
-    enseignant_id BIGINT NOT NULL
-        REFERENCES utilisateurs(id),
+    id_enseignant BIGINT NOT NULL,
 
-    module_id BIGINT NOT NULL
-        REFERENCES modules(id),
+    id_module BIGINT NOT NULL,
 
-    PRIMARY KEY (enseignant_id, module_id)
+    CONSTRAINT pk_enseignant_modules
+        PRIMARY KEY (id_enseignant, id_module),
+
+    CONSTRAINT fk_enseignant_modules_enseignant
+        FOREIGN KEY (id_enseignant)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT fk_enseignant_modules_module
+        FOREIGN KEY (id_module)
+        REFERENCES modules(id_module)
 );
 
--- =====================================================
--- 5. SEANCES
--- =====================================================
+
+-- ============================================================
+-- 5. TABLE : SEANCES
+-- ============================================================
 
 CREATE TABLE seances (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_session BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    module_id BIGINT NOT NULL REFERENCES modules(id),
-    groupe_id BIGINT NOT NULL REFERENCES groupes(id),
-    enseignant_id BIGINT NOT NULL REFERENCES utilisateurs(id),
+    id_module BIGINT NOT NULL,
 
-    intitule VARCHAR(150) NOT NULL,
-    debut TIMESTAMPTZ NOT NULL,
-    fin TIMESTAMPTZ NOT NULL,
+    id_groupe BIGINT NOT NULL,
 
-    statut VARCHAR(20) NOT NULL DEFAULT 'brouillon'
-        CHECK (statut IN (
-            'brouillon',
-            'ouverte',
-            'cloturee'
-        )),
+    id_enseignant BIGINT NOT NULL,
+
+    nom_session VARCHAR(150) NOT NULL,
+
+    date_heure_debut TIMESTAMPTZ NOT NULL,
+
+    date_heure_fin TIMESTAMPTZ NOT NULL,
+
+    statut VARCHAR(30) NOT NULL DEFAULT 'brouillon',
 
     delai_grace_minutes INTEGER NOT NULL DEFAULT 0,
+
     seuil_retard_minutes INTEGER NOT NULL DEFAULT 15,
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_creation TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT ck_dates_seance CHECK (fin > debut),
-    CONSTRAINT ck_delai_grace CHECK (delai_grace_minutes >= 0),
-    CONSTRAINT ck_seuil_retard CHECK (seuil_retard_minutes >= 0)
+    CONSTRAINT fk_seances_module
+        FOREIGN KEY (id_module)
+        REFERENCES modules(id_module),
+
+    CONSTRAINT fk_seances_groupe
+        FOREIGN KEY (id_groupe)
+        REFERENCES groupes(id_groupe),
+
+    CONSTRAINT fk_seances_enseignant
+        FOREIGN KEY (id_enseignant)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT chk_seances_statut
+        CHECK (statut IN ('brouillon', 'ouverte', 'cloturee')),
+
+    CONSTRAINT chk_seances_dates
+        CHECK (date_heure_fin > date_heure_debut),
+
+    CONSTRAINT chk_seances_delai_grace
+        CHECK (delai_grace_minutes >= 0),
+
+    CONSTRAINT chk_seances_seuil_retard
+        CHECK (seuil_retard_minutes >= 0)
 );
 
--- =====================================================
--- 6. SECRETS QR ET CODE COURT
--- =====================================================
+
+-- ============================================================
+-- 6. TABLE : SEANCE_SECRETS
+-- Stockage des empreintes des secrets QR et du code court
+-- ============================================================
 
 CREATE TABLE seance_secrets (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_seance_secret BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    seance_id BIGINT NOT NULL UNIQUE
-        REFERENCES seances(id),
+    id_session BIGINT NOT NULL UNIQUE,
 
     jeton_qr_hash TEXT NOT NULL,
+
     code_court_hash TEXT NOT NULL,
 
-    expire_at TIMESTAMPTZ NOT NULL,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    date_expiration TIMESTAMPTZ NOT NULL,
+
+    date_modification TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_seance_secrets_session
+        FOREIGN KEY (id_session)
+        REFERENCES seances(id_session)
 );
 
--- =====================================================
--- 7. PRESENCES
--- =====================================================
+
+-- ============================================================
+-- 7. TABLE : PRESENCES
+-- ============================================================
 
 CREATE TABLE presences (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_presence BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    seance_id BIGINT NOT NULL REFERENCES seances(id),
-    etudiant_id BIGINT NOT NULL REFERENCES utilisateurs(id),
+    id_session BIGINT NOT NULL,
 
-    heure_serveur TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_etudiant BIGINT NOT NULL,
 
-    statut VARCHAR(20) NOT NULL
+    date_heure_pointage TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    statut VARCHAR(30) NOT NULL,
+
+    origine VARCHAR(30) NOT NULL,
+
+    id_auteur BIGINT,
+
+    CONSTRAINT fk_presences_session
+        FOREIGN KEY (id_session)
+        REFERENCES seances(id_session),
+
+    CONSTRAINT fk_presences_etudiant
+        FOREIGN KEY (id_etudiant)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT fk_presences_auteur
+        FOREIGN KEY (id_auteur)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT chk_presences_statut
         CHECK (statut IN ('present', 'retard')),
 
-    origine VARCHAR(20) NOT NULL
+    CONSTRAINT chk_presences_origine
         CHECK (origine IN ('qr', 'code_court', 'manuel')),
 
-    auteur_id BIGINT REFERENCES utilisateurs(id),
-
-    CONSTRAINT uq_presence_etudiant_seance
-        UNIQUE (seance_id, etudiant_id)
+    CONSTRAINT uq_presence_session_etudiant
+        UNIQUE (id_session, id_etudiant)
 );
 
--- =====================================================
--- 8. JUSTIFICATIONS
--- =====================================================
+
+-- ============================================================
+-- 8. TABLE : JUSTIFICATIONS
+-- Une justification est liée à une séance et à un étudiant.
+-- Elle ne nécessite pas une présence déjà enregistrée.
+-- ============================================================
 
 CREATE TABLE justifications (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_justification BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    seance_id BIGINT NOT NULL REFERENCES seances(id),
-    etudiant_id BIGINT NOT NULL REFERENCES utilisateurs(id),
+    id_session BIGINT NOT NULL,
+
+    id_etudiant BIGINT NOT NULL,
 
     motif TEXT NOT NULL,
 
-    statut VARCHAR(20) NOT NULL DEFAULT 'en_attente'
-        CHECK (statut IN (
-            'en_attente',
-            'acceptee',
-            'refusee'
-        )),
+    statut VARCHAR(30) NOT NULL DEFAULT 'en_attente',
 
     commentaire_enseignant TEXT,
 
-    traite_par_id BIGINT REFERENCES utilisateurs(id),
-    traite_le TIMESTAMPTZ,
+    id_enseignant_traitement BIGINT,
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_traitement TIMESTAMPTZ,
 
-    CONSTRAINT uq_justification_etudiant_seance
-        UNIQUE (seance_id, etudiant_id)
+    date_depot TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_justifications_session
+        FOREIGN KEY (id_session)
+        REFERENCES seances(id_session),
+
+    CONSTRAINT fk_justifications_etudiant
+        FOREIGN KEY (id_etudiant)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT fk_justifications_enseignant
+        FOREIGN KEY (id_enseignant_traitement)
+        REFERENCES utilisateurs(id_utilisateur),
+
+    CONSTRAINT chk_justifications_statut
+        CHECK (statut IN ('en_attente', 'acceptee', 'refusee')),
+
+    CONSTRAINT uq_justification_session_etudiant
+        UNIQUE (id_session, id_etudiant)
 );
 
--- =====================================================
--- 9. JOURNAL D'AUDIT
--- =====================================================
+
+-- ============================================================
+-- 9. TABLE : JOURNAL_AUDIT
+-- Conservation des traces des actions effectuees
+-- ============================================================
 
 CREATE TABLE journal_audit (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_audit BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    auteur_id BIGINT REFERENCES utilisateurs(id),
+    id_auteur BIGINT,
 
-    action VARCHAR(50) NOT NULL,
+    action VARCHAR(150) NOT NULL,
+
     table_concernee VARCHAR(100) NOT NULL,
+
     enregistrement_id TEXT,
 
     ancienne_valeur JSONB,
+
     nouvelle_valeur JSONB,
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    date_creation TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_journal_audit_auteur
+        FOREIGN KEY (id_auteur)
+        REFERENCES utilisateurs(id_utilisateur)
 );
 
--- Protection contre UPDATE et DELETE du journal
+
+-- ============================================================
+-- 10. INDEX
+-- Amelioration des performances des recherches frequentes
+-- ============================================================
+
+CREATE INDEX idx_utilisateurs_groupe
+    ON utilisateurs(id_groupe);
+
+CREATE INDEX idx_seances_module
+    ON seances(id_module);
+
+CREATE INDEX idx_seances_groupe
+    ON seances(id_groupe);
+
+CREATE INDEX idx_presences_etudiant
+    ON presences(id_etudiant);
+
+CREATE INDEX idx_presences_session
+    ON presences(id_session);
+
+CREATE INDEX idx_justifications_etudiant
+    ON justifications(id_etudiant);
+
+
+-- ============================================================
+-- 11. PROTECTION DU JOURNAL D'AUDIT
+-- Interdire la modification et la suppression des evenements
+-- ============================================================
 
 CREATE OR REPLACE FUNCTION interdire_modification_audit()
 RETURNS TRIGGER AS $$
@@ -208,31 +333,15 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+
 CREATE TRIGGER trg_audit_immutable
 BEFORE UPDATE OR DELETE ON journal_audit
 FOR EACH ROW
 EXECUTE FUNCTION interdire_modification_audit();
 
--- =====================================================
--- 10. INDEX
--- =====================================================
 
-CREATE INDEX idx_utilisateurs_groupe
-    ON utilisateurs(groupe_id);
-
-CREATE INDEX idx_seances_module
-    ON seances(module_id);
-
-CREATE INDEX idx_seances_groupe
-    ON seances(groupe_id);
-
-CREATE INDEX idx_presences_etudiant
-    ON presences(etudiant_id);
-
-CREATE INDEX idx_presences_seance
-    ON presences(seance_id);
-
-CREATE INDEX idx_justifications_etudiant
-    ON justifications(etudiant_id);
+-- ============================================================
+-- FIN DE LA MIGRATION
+-- ============================================================
 
 COMMIT;

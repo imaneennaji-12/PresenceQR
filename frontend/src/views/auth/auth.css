@@ -1,0 +1,24 @@
+body { margin: 0; }
+#app { max-width: none; margin: 0; padding: 0; display: block; }
+
+.auth-page { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.2rem; padding: 1rem;
+  background: radial-gradient(circle at 10% 35%, #ead9ff, transparent 45%),
+    radial-gradient(circle at 80% 85%, #f1dcff, transparent 40%), #f9f7ff;
+  color: #211640; font-family: 'Segoe UI', system-ui, sans-serif; }
+.auth-page * { box-sizing: border-box; }
+.auth-logo { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.auth-logo b { color: #7433e0; }
+.auth-carte { width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: 0.8rem;
+  padding: 1.75rem; background: #fff; border-radius: 1.5rem; box-shadow: 0 1.5rem 4rem #6d28d91f; }
+.auth-carte h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+.auth-carte p { margin: 0; color: #5d5478; font-size: 0.9rem; }
+.auth-carte label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 600; }
+.auth-carte input { width: 100%; height: 2.8rem; padding: 0 0.8rem; font: inherit; font-size: 1rem;
+  border: 1px solid #e4daf7; border-radius: 0.7rem; background: #fbfaff; }
+.auth-carte input:focus { outline: 0; border-color: #7433e0; box-shadow: 0 0 0 3px #7433e026; }
+.auth-bouton { padding: 0.85rem; border: 0; border-radius: 0.7rem; color: #fff; font: inherit; font-weight: 600;
+  cursor: pointer; background: linear-gradient(90deg, #6d28d9, #8b35e0); }
+.auth-bouton:focus-visible { outline: 2px solid #7433e0; outline-offset: 2px; }
+.auth-carte p.auth-erreur { color: #b00020; }
+.auth-carte a { color: #5b1fa8; font-weight: 600; font-size: 0.9rem; }

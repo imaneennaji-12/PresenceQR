@@ -5,7 +5,7 @@ import pool from "../config/database.js";
 const router = Router();
 const DUREE_QR = 30_000;
 // À adapter aux valeurs exactes acceptées par la colonne "statut"
-const STATUT = { PLANIFIEE: "PLANIFIEE", OUVERTE: "OUVERTE", CLOTUREE: "CLOTUREE" };
+const STATUT = { PLANIFIEE: "brouillon", OUVERTE: "ouverte", CLOTUREE: "cloturee" };
 
 // La base ne garde que les empreintes : le jeton en clair reste en mémoire du serveur
 const secrets = new Map();
@@ -32,9 +32,12 @@ router.get("/options", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { id_module, id_groupe, nom, date, debut, fin, delai = 10, seuil = 15 } = req.body ?? {};
+  const { nom, date, debut, fin, delai = 10, seuil = 15 } = req.body ?? {};
+  // PostgreSQL renvoie les BIGINT en texte : on les reconvertit en nombres
+  const id_module = Number(req.body?.id_module);
+  const id_groupe = Number(req.body?.id_groupe);
   const entier = (v) => Number.isInteger(v) && v >= 0;
-  if (!entier(id_module) || !entier(id_groupe) || !nom || !date || !debut || !fin ||
+  if (!entier(id_module) || !entier(id_groupe) || !id_module || !id_groupe || !nom || !date || !debut || !fin ||
       fin <= debut || !entier(delai) || !entier(seuil)) {
     return res.status(400).json({ message: "Données invalides" });
   }

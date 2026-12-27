@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminLayout from './AdminLayout.vue'
+import Assiduite from './Assiduite.vue'
 
 const route = useRoute()
 const data = ref({ utilisateurs: [], groupes: [] })
@@ -11,6 +12,7 @@ const statut = ref('')
 const form = ref(null)
 const lecture = ref(false)
 const modeImport = ref(false)
+const fiche = ref(null)
 const demande = ref(null)
 const identifiant = (u) => ({ etudiant: 'ETU', enseignant: 'ENS', administrateur: 'ADM' })[u.role] + '-' + String(u.id)
 const resultat = ref(null)
@@ -171,6 +173,7 @@ onMounted(charger)
                 <td><span class="etat" :class="{ non: !u.actif }">● {{ u.actif ? 'Actif' : 'Inactif' }}</span></td>
                 <td class="actions">
                   <button @click="ouvrir(u, true)">Détails</button>
+                  <button v-if="u.role === 'etudiant'" @click="fiche.ouvrir(u)">Assiduité</button>
                   <template v-if="u.id !== data.moi">
                     <button :aria-label="'Modifier ' + u.nom" @click="ouvrir(u)"><svg viewBox="0 0 24 24"><path :d="ic.crayon" /></svg></button>
                     <button @click="basculer(u)">{{ u.actif ? 'Désactiver' : 'Activer' }}</button>
@@ -246,5 +249,6 @@ onMounted(charger)
           <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Télécharger (CSV)</button>
       </div>
     </dialog>
+    <Assiduite ref="fiche" />
   </AdminLayout>
 </template>

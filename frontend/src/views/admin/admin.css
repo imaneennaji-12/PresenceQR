@@ -1,4 +1,4 @@
-body { margin: 0; }
+﻿body { margin: 0; }
 #app { max-width: none; margin: 0; padding: 0; display: block; }
 .admin { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; background: #f9f7ff; color: #211640; font-family: 'Segoe UI', system-ui, sans-serif; }
 .admin * { box-sizing: border-box; }
@@ -199,3 +199,47 @@ body { margin: 0; }
 .admin .resultat li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; padding: 0.6rem 0.8rem; border-radius: 0.7rem; background: #f5f0fe; }
 .admin .resultat code { padding: 0.2rem 0.55rem; border: 1px solid #e4daf7; border-radius: 0.5rem; background: #fff; color: #4c2184; font-size: 0.8rem; }
 .admin .resultat .rejets li { background: #fdecf2; color: #9f1e4b; }
+/* fiche d'assiduité */
+.admin dialog.assiduite { width: min(31rem, calc(100vw - 1.5rem)); padding: 0; overflow: hidden; }
+.admin dialog.assiduite[open] { display: flex; flex-direction: column; }
+.admin .assiduite header { position: static; display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.3rem; background: linear-gradient(120deg, #5b21b6, #8b35e0); border: 0; color: #fff; }
+.admin .assiduite header > div { min-width: 0; margin-right: auto; }
+.admin dialog.assiduite h2 { min-height: 0; margin: 0; padding: 0; font-size: 1.05rem; }
+.admin .assiduite header p { margin: 0; font-size: 0.75rem; opacity: 0.85; }
+.admin .assiduite header .avatar { background: #ffffff2b; color: #fff; }
+.admin dialog .fermer { width: 2rem; height: 2rem; padding: 0; border: 0; background: #ffffff24; color: #fff; }
+.admin .assiduite .corps { overflow-y: auto; padding: 1.1rem 1.3rem 1.3rem; }
+.admin .assiduite p { margin: 0.4rem 0; font-size: 0.75rem; color: #6b6285; }
+.admin .assiduite section { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid #f0ebfa; }
+.admin .assiduite h3 { margin: 0 0 0.6rem; font-size: 0.85rem; text-transform: capitalize; }
+.admin .resume { display: flex; align-items: center; gap: 1.3rem; }
+.admin .anneau { flex: none; display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; background: conic-gradient(#7433e0 var(--taux), #eee8fa 0); }
+.admin .anneau div { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: #fff; }
+.admin .anneau strong { font-size: 1.35rem; }
+.admin .anneau small, .admin .par-module small { font-size: 0.68rem; color: #6b6285; }
+.admin .resume ul { flex: 1; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; }
+.admin .resume li { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px solid #f5f2fc; }
+.admin .resume li strong { margin-left: auto; }
+.admin .assiduite i { flex: none; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; }
+.admin .assiduite i.present { background: #22a06b; }
+.admin .assiduite i.retard { background: #e69a1f; }
+.admin .assiduite i.absent { background: #e0457b; }
+.admin .par-module { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.5rem; margin-bottom: 0.6rem; font-size: 0.8rem; }
+.admin .jauge { grid-column: 1 / -1; height: 0.4rem; overflow: hidden; border-radius: 1rem; background: #eee8fa; }
+.admin .jauge div { height: 100%; border-radius: 1rem; background: linear-gradient(90deg, #6d28d9, #a855f7); }
+.admin .mois { display: flex; align-items: center; gap: 0.35rem; }
+.admin .mois h3 { margin: 0 auto 0 0; }
+.admin dialog .mois button { justify-content: center; width: 1.9rem; height: 1.9rem; padding: 0; }
+.admin .calendrier { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; margin-top: 0.6rem; text-align: center; }
+.admin .calendrier b { font-size: 0.65rem; color: #6b6285; text-transform: uppercase; }
+.admin dialog .calendrier button { justify-content: center; height: 2rem; padding: 0; border: 2px solid transparent; border-radius: 0.55rem; font-size: 0.75rem; }
+.admin dialog .calendrier button:disabled { color: #c3bdd3; cursor: default; }
+.admin dialog .calendrier button.present { background: #e4f7ee; color: #106b45; }
+.admin dialog .calendrier button.retard { background: #fff0d9; color: #8a4b00; }
+.admin dialog .calendrier button.absent { background: #fde4ec; color: #9f1e4b; }
+.admin dialog .calendrier button.choisi { border-color: #5b21b6; }
+.admin .pied { display: flex; justify-content: center; gap: 1rem; margin-top: 0.7rem; font-size: 0.72rem; color: #6b6285; }
+.admin .pied span { display: flex; align-items: center; gap: 0.3rem; }
+.admin .seance-jour { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; padding: 0.55rem 0.7rem; border: 1px solid #eee8fa; border-radius: 0.6rem; font-size: 0.8rem; }
+.admin .seance-jour strong { margin-left: auto; }
+@media (max-width: 420px) { .admin .resume { flex-direction: column; } .admin .resume ul { width: 100%; } }

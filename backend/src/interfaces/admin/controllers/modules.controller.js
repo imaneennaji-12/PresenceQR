@@ -31,6 +31,9 @@ export const enregistrer = h(async (req, res) => {
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
+    const avant = req.params.id
+      ? (await client.query('SELECT nom_module AS nom, ARRAY(SELECT id_enseignant FROM enseignant_modules WHERE id_module = $1) AS enseignants FROM modules WHERE id_module = $1', [id(req.params.id)])).rows[0] ?? null
+      : null
     const r = req.params.id
       ? await client.query('UPDATE modules SET nom_module=$1 WHERE id_module=$2 AND est_actif RETURNING id_module AS id',
         [intitule, id(req.params.id)])
@@ -43,6 +46,9 @@ export const enregistrer = h(async (req, res) => {
         SELECT id_utilisateur, $2 FROM utilisateurs WHERE id_utilisateur=$1 AND role='enseignant' AND est_actif`, [enseignant, moduleId])
       if (!a.rowCount) throw refus('Enseignant invalide')
     }
+    await client.query(`INSERT INTO journal_audit (id_auteur, action, table_concernee, enregistrement_id, ancienne_valeur, nouvelle_valeur)
+      VALUES ($1, $2, 'modules', $3, $4, $5)`, [req.user.id_utilisateur, avant ? 'modification_module' : 'creation_module',
+      String(moduleId), avant, { nom: intitule, enseignants: enseignant ? [enseignant] : [] }])
     await client.query('COMMIT')
     res.json({})
   } catch (e) {
@@ -55,6 +61,10 @@ export const enregistrer = h(async (req, res) => {
 
 // désactivation : l'historique des séances est conservé
 export const supprimer = h(async (req, res) => {
-  await pool.query('UPDATE modules SET est_actif = FALSE WHERE id_module = $1', [id(req.params.id)])
+  // une seule requête : la désactivation et sa trace réussissent ou échouent ensemble
+  await pool.query(`WITH d AS (UPDATE modules SET est_actif = FALSE WHERE id_module = $1 AND est_actif RETURNING id_module)
+    INSERT INTO journal_audit (id_auteur, action, table_concernee, enregistrement_id, ancienne_valeur, nouvelle_valeur)
+    SELECT $2, 'desactivation_module', 'modules', id_module::text, '{"actif": true}', '{"actif": false}' FROM d`,
+    [id(req.params.id), req.user.id_utilisateur])
   res.json({})
 })

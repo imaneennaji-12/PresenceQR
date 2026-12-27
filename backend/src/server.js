@@ -8,6 +8,7 @@ import adminRoutes from "./interfaces/admin/admin.routes.js";
 dotenv.config();
 
 const app = express();
+app.disable("x-powered-by"); // ne pas annoncer Express
 const PORT = process.env.PORT || 3000;
 
 app.use(
@@ -21,6 +22,13 @@ brancherAuth(app); // ajoute le login (et la lecture du JSON)
 // Enregistrement des routes
 app.use("/api/health", healthRoutes);
 app.use("/api/admin", adminRoutes);
+
+// Dernier filet : message simple au client, détail seulement dans le terminal
+app.use((err, req, res, next) => {
+  const statut = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (statut === 500) console.error(err);
+  res.status(statut).json({ message: statut === 500 ? "Erreur interne" : "Demande invalide" });
+});
 
 // Démarrage du serveur
 app.listen(PORT, () => {

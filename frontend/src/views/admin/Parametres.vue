@@ -4,6 +4,7 @@ import AdminLayout from './AdminLayout.vue'
 import { lirePreferences } from './preferences.js'
 
 const p = ref(null)
+const emailInitial = ref('')
 const erreur = ref('')
 const occupe = ref(false)
 const campus = ref('')
@@ -42,7 +43,10 @@ onMounted(async () => {
   const c = await fetch('/api/admin/campus').catch(() => null)
   if (c?.ok) campus.value = (await c.json()).campus
   const r = await fetch('/api/admin/profil').catch(() => null)
-  if (r?.ok) p.value = await r.json()
+  if (r?.ok) {
+    p.value = await r.json()
+    emailInitial.value = p.value.email
+  }
   else erreur.value = 'Impossible de charger le profil.'
 })
 </script>
@@ -60,6 +64,8 @@ onMounted(async () => {
             <div class="info"><span>Rôle</span>Administrateur</div>
             <label>Nom complet<input v-model="p.nom" maxlength="120" required /></label>
             <label>Adresse e-mail<input v-model="p.email" type="email" maxlength="180" required /></label>
+            <label v-if="p.email !== emailInitial">Mot de passe actuel
+              <input v-model="p.motDePasse" type="password" autocomplete="current-password" required /></label>
             <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
             <button class="plein" :disabled="occupe">Enregistrer</button>
             <RouterLink class="lien-securite" to="/mot-de-passe?retour=/admin/parametres">Changer mon mot de passe</RouterLink>

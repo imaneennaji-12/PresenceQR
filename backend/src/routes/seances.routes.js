@@ -113,4 +113,88 @@ router.get("/:id/qr", async (req, res) => {
   res.json({ url: `${base}/pointage/${id}?t=${s.jeton}`, code: s.code });
 });
 
+// Liste du groupe avec la présence de chacun (séance du professeur connecté seulement)
+router.get("/:id/presences", async (req, res) => {
+  const seance = await pool.query(
+    "SELECT id_groupe FROM seances WHERE id_session = $1 AND id_enseignant = $2",
+    [req.params.id, req.idEnseignant]
+  );
+  if (!seance.rowCount) return res.status(404).json({ message: "Séance introuvable" });
+
+  const { rows } = await pool.query(
+    `SELECT u.id_utilisateur AS id, u.nom, p.statut, p.date_heure_pointage AS heure
+     FROM utilisateurs u
+     LEFT JOIN presences p ON p.id_etudiant = u.id_utilisateur AND p.id_session = $1
+     WHERE u.role = 'etudiant' AND (p.id_presence IS NOT NULL
+       OR (u.id_groupe = $2 AND u.est_actif))
+     ORDER BY u.nom`,
+    [req.params.id, seance.rows[0].id_groupe]
+  );
+  res.json({
+    presents: rows.filter((e) => e.statut).length,
+    effectif: rows.length,
+    etudiants: rows,
+  });
+});
+
+// Ajout ou retrait manuel, toujours tracé dans le journal d'audit (même transaction)
+async function modifierPresence(req, res, travail) {
+  const idEtudiant = req.params.idEtudiant;
+  if (!/^\d{1,9}$/.test(idEtudiant)) return res.status(404).json({ message: "Étudiant introuvable" });
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const droit = await client.query(
+      `SELECT 1 FROM seances s JOIN utilisateurs u ON u.id_groupe = s.id_groupe
+       WHERE s.id_session = $1 AND s.id_enseignant = $2
+         AND u.id_utilisateur = $3 AND u.role = 'etudiant'`,
+      [req.params.id, req.idEnseignant, idEtudiant]
+    );
+    const r = droit.rowCount ? await travail(client, idEtudiant) : null;
+    if (!r?.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ message: "Action impossible" });
+    }
+    const ligne = r.rows[0];
+    const ajout = req.method === "POST";
+    await client.query(
+      `INSERT INTO journal_audit (id_auteur, action, table_concernee,
+         enregistrement_id, ancienne_valeur, nouvelle_valeur)
+       VALUES ($1, $2, 'presences', $3, $4, $5)`,
+      [req.idEnseignant, ajout ? "AJOUT_MANUEL" : "RETRAIT_MANUEL", ligne.id_presence,
+       ajout ? null : ligne, ajout ? ligne : null]
+    );
+    await client.query("COMMIT");
+    res.json({ ok: true });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+router.post("/:id/presences/:idEtudiant", async (req, res) => {
+  const statut = req.body?.statut;
+  if (!["present", "retard"].includes(statut)) {
+    return res.status(400).json({ message: "Statut invalide" });
+  }
+  await modifierPresence(req, res, (client, idEtudiant) =>
+    client.query(
+      `INSERT INTO presences (id_session, id_etudiant, statut, origine, id_auteur)
+       VALUES ($1, $2, $3, 'manuel', $4)
+       ON CONFLICT (id_session, id_etudiant) DO NOTHING RETURNING *`,
+      [req.params.id, idEtudiant, statut, req.idEnseignant]
+    )
+  );
+});
+
+router.delete("/:id/presences/:idEtudiant", async (req, res) => {
+  await modifierPresence(req, res, (client, idEtudiant) =>
+    client.query("DELETE FROM presences WHERE id_session = $1 AND id_etudiant = $2 RETURNING *",
+      [req.params.id, idEtudiant])
+  );
+});
+
 export default router;

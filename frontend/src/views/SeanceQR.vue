@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import QRCode from 'qrcode'
+import Presences from './enseignant/Presences.vue'
 
 const route = useRoute()
 const id = route.params.id
@@ -68,6 +69,7 @@ onUnmounted(() => {
     </div>
 
     <p v-else class="error">{{ erreur || 'Chargement du QR Code...' }}</p>
+    <Presences :id="id" />
   </main>
 </template>
 

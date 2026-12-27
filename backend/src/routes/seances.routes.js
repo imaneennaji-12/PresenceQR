@@ -31,6 +31,22 @@ router.get("/options", async (req, res) => {
   res.json({ modules: modules.rows, groupes: groupes.rows });
 });
 
+// Les séances du professeur connecté
+router.get("/", async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT s.id_session AS id, s.nom_session AS nom, s.statut,
+       s.date_heure_debut AS debut, s.date_heure_fin AS fin,
+       m.nom_module AS module, g.nom_groupe AS groupe
+     FROM seances s
+     JOIN modules m ON m.id_module = s.id_module
+     JOIN groupes g ON g.id_groupe = s.id_groupe
+     WHERE s.id_enseignant = $1
+     ORDER BY s.date_heure_debut DESC`,
+    [req.idEnseignant]
+  );
+  res.json(rows);
+});
+
 router.post("/", async (req, res) => {
   const { nom, date, debut, fin, delai = 10, seuil = 15 } = req.body ?? {};
   // PostgreSQL renvoie les BIGINT en texte : on les reconvertit en nombres

@@ -76,6 +76,7 @@ async function exporter(s) {
   <main>
     <h1>Mes séances</h1>
     <router-link to="/prof/seance">Nouvelle séance</router-link>
+    | <router-link to="/prof/bilan">Bilan</router-link>
     <p v-if="erreur">{{ erreur }}</p>
     <table>
       <thead>

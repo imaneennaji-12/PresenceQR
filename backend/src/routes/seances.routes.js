@@ -47,6 +47,46 @@ router.get("/", async (req, res) => {
   res.json(rows);
 });
 
+// Bilan d'un module pour un groupe : séances terminées du professeur connecté
+router.get("/bilan", async (req, res) => {
+  const module = Number(req.query.module);
+  const groupe = Number(req.query.groupe);
+  if (!Number.isInteger(module) || !Number.isInteger(groupe) || module <= 0 || groupe <= 0) {
+    return res.status(400).json({ message: "Module ou groupe invalide" });
+  }
+  const { rows } = await pool.query(
+    `WITH terminees AS (
+       SELECT id_session, nom_session, date_heure_debut FROM seances
+       WHERE id_enseignant = $1 AND id_module = $2 AND id_groupe = $3
+         AND (statut = 'cloturee' OR (statut = 'ouverte' AND NOW() >
+              date_heure_fin + make_interval(mins => delai_grace_minutes)))
+     )
+     SELECT t.id_session, t.nom_session, t.date_heure_debut,
+            u.id_utilisateur, u.nom, (p.id_presence IS NOT NULL) AS present
+     FROM terminees t
+     JOIN utilisateurs u ON u.id_groupe = $3 AND u.role = 'etudiant' AND u.est_actif
+     LEFT JOIN presences p ON p.id_session = t.id_session AND p.id_etudiant = u.id_utilisateur
+     ORDER BY t.date_heure_debut, t.id_session, u.nom`,
+    [req.idEnseignant, module, groupe]
+  );
+
+  const regrouper = (cle, nom) => {
+    const groupes = new Map();
+    for (const l of rows) {
+      const g = groupes.get(l[cle]) ?? { id: l[cle], nom: l[nom], total: 0, presences: 0 };
+      g.total += 1;
+      if (l.present) g.presences += 1;
+      groupes.set(l[cle], g);
+    }
+    return [...groupes.values()].map((g) => ({ ...g, taux: Math.round((100 * g.presences) / g.total) }));
+  };
+
+  res.json({
+    seances: regrouper("id_session", "nom_session"),
+    etudiants: regrouper("id_utilisateur", "nom"),
+  });
+});
+
 router.post("/", async (req, res) => {
   const { nom, date, debut, fin, delai = 10, seuil = 15 } = req.body ?? {};
   // PostgreSQL renvoie les BIGINT en texte : on les reconvertit en nombres

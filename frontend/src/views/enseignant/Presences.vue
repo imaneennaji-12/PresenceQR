@@ -41,6 +41,7 @@ onUnmounted(() => clearInterval(minuteur))
     <p v-if="erreur">{{ erreur }}</p>
     <template v-if="liste">
       <h2>Présents : {{ liste.presents }} / {{ liste.effectif }}</h2>
+      <div class="defile">
       <table>
         <thead>
           <tr><th>Nom</th><th>Statut</th><th>Heure</th><th>Action</th></tr>
@@ -48,7 +49,7 @@ onUnmounted(() => clearInterval(minuteur))
         <tbody>
           <tr v-for="e in liste.etudiants" :key="e.id">
             <td>{{ e.nom }}</td>
-            <td>{{ e.statut === 'present' ? 'Présent' : e.statut === 'retard' ? 'En retard' : 'Absent' }}</td>
+            <td><span class="etat" :class="e.statut || 'absent'">{{ e.statut === 'present' ? 'Présent' : e.statut === 'retard' ? 'En retard' : 'Absent' }}</span></td>
             <td>{{ heure(e.heure) }}</td>
             <td>
               <button v-if="e.statut" @click="modifier(e)">Retirer</button>
@@ -60,11 +61,7 @@ onUnmounted(() => clearInterval(minuteur))
           </tr>
         </tbody>
       </table>
+      </div>
     </template>
   </section>
 </template>
-
-<style scoped>
-table { margin: 0 auto; border-collapse: collapse; }
-th, td { border: 1px solid #ccc; padding: 6px 16px; }
-</style>

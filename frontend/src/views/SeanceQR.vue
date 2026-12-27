@@ -1,4 +1,5 @@
 <script setup>
+import EnseignantLayout from './enseignant/EnseignantLayout.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import QRCode from 'qrcode'
@@ -56,8 +57,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="qr-page">
-    <h1>QR Code de présence</h1>
+  <EnseignantLayout titre="QR code de la séance">
+    <main class="centre">
+
 
     <p>Séance numéro : {{ id }}</p>
 
@@ -70,22 +72,6 @@ onUnmounted(() => {
 
     <p v-else class="error">{{ erreur || 'Chargement du QR Code...' }}</p>
     <Presences :id="id" />
-  </main>
+    </main>
+  </EnseignantLayout>
 </template>
-
-<style scoped>
-.qr-page {
-  text-align: center;
-  padding: 30px;
-}
-
-img {
-  width: 300px;
-  max-width: 100%;
-  margin: 20px auto;
-}
-
-.error {
-  color: red;
-}
-</style>

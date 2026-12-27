@@ -1,6 +1,8 @@
 import { Router } from "express";
 import crypto from "node:crypto";
 import pool from "../config/database.js";
+import { exigerConnexion } from "../middlewares/auth.middleware.js";
+import { exigerRole } from "../middlewares/role.middleware.js";
 
 const router = Router();
 const DUREE_QR = 30_000;
@@ -11,12 +13,16 @@ const STATUT = { PLANIFIEE: "brouillon", OUVERTE: "ouverte", CLOTUREE: "cloturee
 const secrets = new Map();
 export const hacher = (v) => crypto.createHash("sha256").update(v).digest("hex");
 
-// PROVISOIRE : à remplacer par l'utilisateur connecté quand l'authentification existera
-router.use((req, res, next) => {
-  req.idEnseignant = Number(process.env.ID_ENSEIGNANT_TEST);
-  if (!req.idEnseignant) return res.status(401).json({ message: "Non connecté" });
+// Toutes les routes : professeur connecté uniquement
+router.use(exigerConnexion, exigerRole("enseignant"), (req, res, next) => {
+  req.idEnseignant = req.user.id_utilisateur;
   next();
 });
+
+// Refuse les dates qui n'existent pas (ex. 2026-02-30) et les heures mal écrites
+const dateValide = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+const heureValide = (h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 
 router.get("/options", async (req, res) => {
   const modules = await pool.query(
@@ -51,7 +57,7 @@ router.get("/", async (req, res) => {
 router.get("/bilan", async (req, res) => {
   const module = Number(req.query.module);
   const groupe = Number(req.query.groupe);
-  if (!Number.isInteger(module) || !Number.isInteger(groupe) || module <= 0 || groupe <= 0) {
+  if (!Number.isSafeInteger(module) || !Number.isSafeInteger(groupe) || module <= 0 || groupe <= 0) {
     return res.status(400).json({ message: "Module ou groupe invalide" });
   }
   const { rows } = await pool.query(
@@ -92,9 +98,10 @@ router.post("/", async (req, res) => {
   // PostgreSQL renvoie les BIGINT en texte : on les reconvertit en nombres
   const id_module = Number(req.body?.id_module);
   const id_groupe = Number(req.body?.id_groupe);
-  const entier = (v) => Number.isInteger(v) && v >= 0;
+  const entier = (v) => Number.isSafeInteger(v) && v >= 0;
   if (!entier(id_module) || !entier(id_groupe) || !id_module || !id_groupe || !nom || !date || !debut || !fin ||
-      fin <= debut || !entier(delai) || !entier(seuil)) {
+      fin <= debut || typeof nom !== "string" || nom.length > 100 ||
+      !dateValide(date) || !heureValide(debut) || !heureValide(fin) || delai > 240 || seuil > 240 || !entier(delai) || !entier(seuil)) {
     return res.status(400).json({ message: "Données invalides" });
   }
   const droit = await pool.query(

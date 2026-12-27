@@ -13,4 +13,8 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
 });
 
+pool.on("error", (err) => {
+  console.error("Erreur inattendue PostgreSQL :", err.message);
+});
+
 export default pool;

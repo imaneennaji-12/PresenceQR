@@ -1,4 +1,5 @@
 <script setup>
+import EnseignantLayout from './EnseignantLayout.vue'
 import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
@@ -39,7 +40,9 @@ async function creer() {
 </script>
 
 <template>
-  <h1>Nouvelle séance</h1>
+  <EnseignantLayout titre="Nouvelle séance">
+    <main>
+
   <form @submit.prevent="creer">
     <label>Nom de la séance <input v-model="seance.nom" required></label>
     <label>Module
@@ -60,24 +63,6 @@ async function creer() {
     <button type="submit">Créer la séance</button>
   </form>
   <p>{{ message }}</p>
+    </main>
+  </EnseignantLayout>
 </template>
-<style scoped>
-h1, form, p {
-  max-width: 400px;
-  margin: 16px auto;
-}
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-input, select, button {
-  padding: 8px;
-  font-size: 1rem;
-}
-</style>

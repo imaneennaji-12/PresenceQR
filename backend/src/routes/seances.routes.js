@@ -173,7 +173,8 @@ router.get("/:id/qr", async (req, res) => {
     secrets.set(id, s);
   }
   const base = process.env.URL_APP || "http://localhost:5173";
-  res.json({ url: `${base}/pointage/${id}?t=${s.jeton}`, code: s.code });
+  res.json({ url: `${base}/pointage/${id}?t=${s.jeton}`, code: s.code,
+    expireDans: Math.max(0, Math.round((s.expire - Date.now()) / 1000)) });
 });
 
 // Liste du groupe avec la présence de chacun (séance du professeur connecté seulement)

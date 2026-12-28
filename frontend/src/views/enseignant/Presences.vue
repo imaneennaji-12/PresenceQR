@@ -41,6 +41,7 @@ onUnmounted(() => clearInterval(minuteur))
     <p v-if="erreur">{{ erreur }}</p>
     <template v-if="liste">
       <h2>Présents : {{ liste.presents }} / {{ liste.effectif }}</h2>
+      <div class="jauge"><i :style="{ width: (liste.effectif ? (100 * liste.presents) / liste.effectif : 0) + '%' }"></i></div>
       <div class="defile">
       <table>
         <thead>

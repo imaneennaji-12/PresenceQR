@@ -11,6 +11,7 @@ const id = route.params.id
 const image = ref('')
 const code = ref('')
 const erreur = ref('')
+const reste = ref(null)
 let minuteur = null
 
 async function charger() {
@@ -27,6 +28,7 @@ async function charger() {
     const data = await rep.json()
 
     code.value = data.code
+    reste.value = data.expireDans ?? null
     image.value = await QRCode.toDataURL(data.url, {
   width: 800,
   errorCorrectionLevel: 'M'
@@ -46,6 +48,9 @@ async function cloturer() {
   erreur.value = 'Séance clôturée.'
 }
 
+const decompte = setInterval(() => reste.value > 0 && reste.value--, 1000)
+onUnmounted(() => clearInterval(decompte))
+
 onMounted(() => {
   charger()
   minuteur = setInterval(charger, 3000)
@@ -57,21 +62,20 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <EnseignantLayout titre="QR code de la séance">
-    <main class="centre">
-
-
-    <p>Séance numéro : {{ id }}</p>
-
-    <div v-if="image">
-      <img :src="image" alt="QR Code de présence" style="width: min(70vh, 85vw)" />
-      <h2>Code : {{ code }}</h2>
-      <p>Présentez ce QR Code aux étudiants.</p>
-      <button @click="cloturer">Clôturer la séance</button>
-    </div>
-
-    <p v-else class="error">{{ erreur || 'Chargement du QR Code...' }}</p>
-    <Presences :id="id" />
+  <EnseignantLayout>
+    <main class="appel">
+      <section class="bloc scan">
+        <template v-if="image">
+          <h1>Scannez pour marquer votre présence</h1>
+          <img :src="image" alt="QR Code de présence" />
+          <p class="discret">Pas de caméra ? Tapez ce code :</p>
+          <p class="code">{{ code }}</p>
+          <p v-if="reste !== null" class="compte">Nouveau code dans {{ reste }} secondes</p>
+          <button class="plein" @click="cloturer">Terminer l'appel</button>
+        </template>
+        <p v-else class="alerte">{{ erreur || 'Chargement du QR Code...' }}</p>
+      </section>
+      <section class="bloc"><Presences :id="id" /></section>
     </main>
   </EnseignantLayout>
 </template>

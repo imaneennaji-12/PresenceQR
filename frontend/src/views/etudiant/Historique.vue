@@ -2,6 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import EtudiantLayout from './EtudiantLayout.vue'
+import emptyDocsImg from '@/assets/etudiant/empty-docs.svg'
+import i from './icones.js'
 
 defineOptions({ name: 'HistoriqueEtudiant' })
 
@@ -20,16 +22,23 @@ const libelleOrigine = { qr: 'QR code', code_court: 'Code court', manuel: 'Manue
 const libelleJustif = { en_attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée' }
 
 const cartes = computed(() => [
-  [resume.value.taux === null ? '—' : resume.value.taux + ' %', 'Taux de présence', 'c1'],
-  [resume.value.presents, 'Présences', 'c2'],
-  [resume.value.retards, 'Retards', 'c3'],
-  [resume.value.absences, 'Absences', 'c4'],
+  ['rapports', resume.value.taux === null ? '—' : `${resume.value.taux} %`, 'Taux de présence', 'blue'],
+  ['checkCircle', resume.value.presents, 'Présences', 'ok'],
+  ['horloge', resume.value.retards, 'Retards', 'warn'],
+  ['xCircle', resume.value.absences, 'Absences', 'bad'],
 ])
 
 const formaterDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'
+  iso
+    ? new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+    : '—'
 const formaterHeure = (iso) =>
   iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'
+
+const classeStatut = (statut) =>
+  statut === 'present' ? 'ok' : statut === 'retard' ? 'warn' : 'bad'
+const classeJustif = (statut) =>
+  statut === 'acceptee' ? 'ok' : statut === 'en_attente' ? 'warn' : 'bad'
 
 async function charger() {
   chargement.value = true
@@ -62,48 +71,59 @@ watch([moduleFiltre, statutFiltre], charger)
 <template>
   <EtudiantLayout titre="Historique">
     <main>
-      <section class="bloc">
-        <div class="tete">
-          <div>
-            <h2>Historique des présences</h2>
-            <p>Consultation personnelle en lecture seule de vos séances.</p>
-          </div>
-          <button class="plein" @click="router.push('/etudiant/justifications')">Mes justifications</button>
+      <section class="etu-page-head">
+        <div>
+          <h1>Historique des présences</h1>
+          <p>Consultation personnelle en lecture seule de l’ensemble de vos séances.</p>
         </div>
-        <div class="filtres">
-          <select v-model="moduleFiltre" aria-label="Module">
+        <button class="btn-primary" @click="router.push('/etudiant/justifications')">
+          <svg class="ico" viewBox="0 0 24 24"><path :d="i.fichier" /></svg>
+          Mes justifications
+        </button>
+      </section>
+
+      <p v-if="erreur" class="etu-alert bad" role="alert">{{ erreur }}</p>
+
+      <section class="etu-kpis four">
+        <article v-for="[icone, valeur, texte, teinte] in cartes" :key="texte" class="etu-kpi">
+          <div class="etu-kpi-top">
+            <span class="etu-kpi-label">{{ texte }}</span>
+            <span class="etu-kpi-ico" :class="teinte">
+              <svg class="ico" viewBox="0 0 24 24"><path :d="i[icone]" /></svg>
+            </span>
+          </div>
+          <strong class="etu-kpi-val">{{ valeur }}</strong>
+        </article>
+      </section>
+
+      <section class="etu-card">
+        <div class="etu-toolbar">
+          <div class="etu-tabs" role="tablist" aria-label="Filtrer par statut">
+            <button
+              v-for="(texte, cle) in onglets"
+              :key="cle"
+              :class="{ actif: statutFiltre === cle }"
+              :aria-pressed="statutFiltre === cle"
+              @click="statutFiltre = cle"
+            >
+              {{ texte }}
+            </button>
+          </div>
+
+          <select v-model="moduleFiltre" class="etu-filter-select" aria-label="Module">
             <option value="">Tous les modules</option>
             <option v-for="m in modules" :key="m.id" :value="String(m.id)">{{ m.nom }}</option>
           </select>
         </div>
-        <p v-if="chargement" role="status">Chargement…</p>
-        <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-      </section>
 
-      <section class="cartes">
-        <article v-for="[valeur, texte, c] in cartes" :key="texte" :class="c">
-          <strong>{{ valeur }}</strong>{{ texte }}
-        </article>
-      </section>
+        <div v-if="chargement" class="etu-skeleton tall"></div>
 
-      <section class="bloc">
-        <div class="onglets">
-          <button
-            v-for="(texte, cle) in onglets"
-            :key="cle"
-            :class="{ plein: statutFiltre === cle }"
-            :aria-pressed="statutFiltre === cle"
-            @click="statutFiltre = cle"
-          >
-            {{ texte }}
-          </button>
-        </div>
-        <div class="defile">
+        <div v-else-if="historique.length" class="etu-table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Module</th>
+                <th>Module &amp; séance</th>
                 <th>Horaire</th>
                 <th>Pointage</th>
                 <th>Statut</th>
@@ -112,53 +132,59 @@ watch([moduleFiltre, statutFiltre], charger)
             </thead>
             <tbody>
               <tr v-for="l in historique" :key="l.idSession">
-                <td>{{ formaterDate(l.debut) }}</td>
+                <td class="tabular" style="white-space: nowrap">{{ formaterDate(l.debut) }}</td>
                 <td>
                   <strong>{{ l.module }}</strong><br />
                   <small>{{ l.nomSession }} · {{ l.enseignant }}</small>
                 </td>
-                <td>{{ formaterHeure(l.debut) }} – {{ formaterHeure(l.fin) }}</td>
-                <td>
+                <td class="tabular" style="white-space: nowrap">
+                  {{ formaterHeure(l.debut) }} – {{ formaterHeure(l.fin) }}
+                </td>
+                <td class="tabular">
                   <template v-if="l.heurePointage">
-                    {{ formaterHeure(l.heurePointage) }}<br />
+                    <strong>{{ formaterHeure(l.heurePointage) }}</strong><br />
                     <small>{{ libelleOrigine[l.origine] ?? l.origine }}</small>
                   </template>
-                  <span v-else>—</span>
+                  <span v-else style="color: var(--ink-soft)">—</span>
                 </td>
                 <td>
-                  <span
-                    class="etat"
-                    :class="{ non: l.statut === 'absent', attente: l.statut === 'retard' }"
-                  >
-                    ● {{ libelleStatut[l.statut] ?? l.statut }}
+                  <span class="pill" :class="classeStatut(l.statut)">
+                    {{ libelleStatut[l.statut] ?? l.statut }}
                   </span>
                 </td>
                 <td>
                   <span
                     v-if="l.justification"
-                    class="etat"
-                    :class="{
-                      non: l.justification.statut === 'refusee',
-                      attente: l.justification.statut === 'en_attente',
-                    }"
+                    class="pill"
+                    :class="classeJustif(l.justification.statut)"
                     :title="l.justification.commentaire || ''"
                   >
-                    ● {{ libelleJustif[l.justification.statut] ?? l.justification.statut }}
+                    {{ libelleJustif[l.justification.statut] ?? l.justification.statut }}
                   </span>
                   <button
                     v-else-if="l.statut === 'absent'"
-                    class="btn"
-                    @click="router.push({ path: '/etudiant/justifications', query: { seance: l.idSession } })"
+                    class="btn btn-sm"
+                    @click="
+                      router.push({
+                        path: '/etudiant/justifications',
+                        query: { seance: l.idSession },
+                      })
+                    "
                   >
                     Justifier
                   </button>
-                  <span v-else>—</span>
+                  <span v-else style="color: var(--ink-soft)">—</span>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p v-if="!chargement && !historique.length">Aucune séance pour ces filtres.</p>
+
+        <div v-else class="etu-empty">
+          <img :src="emptyDocsImg" alt="" />
+          <strong>Aucune séance trouvée</strong>
+          <p>Essayez de modifier le module ou le filtre de statut pour afficher vos présences.</p>
+        </div>
       </section>
     </main>
   </EtudiantLayout>

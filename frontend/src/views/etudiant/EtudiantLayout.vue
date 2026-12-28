@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import logoEnsa from '@/assets/etudiant/logo-ensa.png'
 import i from './icones.js'
 import './etudiant.css'
 
@@ -21,13 +22,15 @@ const liens = {
   Justifications: '/etudiant/justifications',
   'Mon profil': '/etudiant/profil',
 }
-const menu = [
+
+const navPrincipal = [
   ['bord', 'Tableau de bord'],
   ['scan', 'Pointer une séance'],
   ['historique', 'Historique'],
   ['fichier', 'Justifications'],
-  ['user', 'Mon profil'],
 ]
+
+const navCompte = [['user', 'Mon profil']]
 
 function lireLues() {
   try {
@@ -36,6 +39,7 @@ function lireLues() {
     return []
   }
 }
+
 function marquer(ids) {
   lues.value = [...new Set([...lues.value, ...ids])]
   try {
@@ -48,10 +52,11 @@ function marquer(ids) {
 const nonLues = computed(() =>
   seancesOuvertes.value.filter((s) => !s.statut_presence && !lues.value.includes(s.id)),
 )
-const nom = computed(() => profil.value?.nom ?? '')
-const groupeNom = computed(() => profil.value?.groupe?.nom ?? '')
+const nom = computed(() => profil.value?.nom ?? 'Étudiant')
+const email = computed(() => profil.value?.email ?? 'ENSA Safi')
+const groupeNom = computed(() => profil.value?.groupe?.nom ?? 'Groupe étudiant')
 const initiales = computed(() =>
-  nom.value
+  (profil.value?.nom ?? 'ET')
     .split(' ')
     .filter(Boolean)
     .map((m) => m[0])
@@ -69,12 +74,14 @@ function aller(texte) {
   menuOuvert.value = false
   router.push(liens[texte])
 }
+
 async function actualiser() {
   const r = await fetch('/api/etudiant/tableau-de-bord', { credentials: 'include' }).catch(
     () => null,
   )
   if (r?.ok) seancesOuvertes.value = (await r.json()).seancesOuvertes ?? []
 }
+
 const fermerAvecEchap = (e) => {
   if (e.key === 'Escape') menuOuvert.value = false
 }
@@ -86,10 +93,12 @@ onMounted(async () => {
   await actualiser()
   minuterie = setInterval(actualiser, 30000)
 })
+
 onUnmounted(() => {
   window.removeEventListener('keydown', fermerAvecEchap)
   clearInterval(minuterie)
 })
+
 async function deconnexion() {
   await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
   router.push('/login')
@@ -98,36 +107,85 @@ async function deconnexion() {
 
 <template>
   <div class="etudiant">
-    <div v-if="menuOuvert" class="voile" @click="menuOuvert = false"></div>
+    <div v-if="menuOuvert" class="etu-backdrop" @click="menuOuvert = false"></div>
+
     <aside id="navigation" :class="{ ouvert: menuOuvert }">
-      <div class="titre-nav">
-        <strong>Navigation</strong>
-        <button aria-label="Fermer le menu" @click="menuOuvert = false">✕</button>
-      </div>
-      <p class="logo">
-        <span><svg viewBox="0 0 24 24"><path :d="i.qr" /></svg></span>Présence<b>QR</b>
-      </p>
-      <div class="espace"><small>ESPACE ÉTUDIANT</small><strong>{{ groupeNom }}</strong></div>
-      <nav>
-        <button
-          v-for="[icone, texte] in menu"
-          :key="texte"
-          :class="{ actif: texte === titre }"
-          @click="aller(texte)"
-        >
-          <svg viewBox="0 0 24 24"><path :d="i[icone]" /></svg>{{ texte }}
+      <div class="etu-mobile-head">
+        <span>Navigation</span>
+        <button class="etu-icon-btn" aria-label="Fermer le menu" @click="menuOuvert = false">
+          ✕
         </button>
-      </nav>
-      <div class="moi"><span class="avatar">{{ initiales }}</span>{{ nom }}</div>
-      <button class="sortie" @click="deconnexion">
-        <svg viewBox="0 0 24 24"><path :d="i.sortie" /></svg>Déconnexion
+      </div>
+
+      <button class="etu-brand" @click="aller('Tableau de bord')">
+        <img class="etu-brand-logo" :src="logoEnsa" alt="ENSA Safi" />
+        <span class="etu-brand-txt">
+          <strong>Présence<b>QR</b></strong>
+          <small>ENSA Safi · UCA</small>
+        </span>
       </button>
+
+      <div class="etu-space-card">
+        <span class="etu-space-icon">
+          <svg class="ico" viewBox="0 0 24 24"><path :d="i.etudiant" /></svg>
+        </span>
+        <div class="etu-space-meta">
+          <small>Espace étudiant</small>
+          <strong>{{ groupeNom }}</strong>
+        </div>
+      </div>
+
+      <nav aria-label="Menu principal">
+        <div class="etu-nav-group">
+          <p class="etu-nav-label">Principal</p>
+          <button
+            v-for="[icone, texte] in navPrincipal"
+            :key="texte"
+            :class="{ actif: texte === titre }"
+            @click="aller(texte)"
+          >
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i[icone]" /></svg>
+            <span>{{ texte }}</span>
+            <span v-if="texte === 'Pointer une séance' && nonLues.length" class="etu-nav-badge">
+              {{ nonLues.length }}
+            </span>
+          </button>
+        </div>
+
+        <div class="etu-nav-group">
+          <p class="etu-nav-label">Compte</p>
+          <button
+            v-for="[icone, texte] in navCompte"
+            :key="texte"
+            :class="{ actif: texte === titre }"
+            @click="aller(texte)"
+          >
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i[icone]" /></svg>
+            <span>{{ texte }}</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="etu-aside-footer">
+        <button class="etu-me" @click="aller('Mon profil')">
+          <span class="avatar">{{ initiales }}</span>
+          <div class="etu-me-meta">
+            <strong>{{ nom }}</strong>
+            <small>{{ email }}</small>
+          </div>
+        </button>
+
+        <button class="etu-logout" @click="deconnexion">
+          <svg class="ico" viewBox="0 0 24 24"><path :d="i.sortie" /></svg>
+          Déconnexion
+        </button>
+      </div>
     </aside>
 
     <div class="contenu">
-      <header>
+      <header class="etu-topbar">
         <button
-          class="burger"
+          class="etu-icon-btn etu-burger"
           aria-label="Ouvrir le menu"
           aria-controls="navigation"
           :aria-expanded="menuOuvert"
@@ -135,51 +193,88 @@ async function deconnexion() {
         >
           ☰
         </button>
-        <strong>{{ titre }}</strong>
-        <span class="date">{{ aujourdhui }}</span>
+
+        <div class="etu-top-title">
+          <small>ENSA Safi / Espace étudiant</small>
+          <strong>{{ titre }}</strong>
+        </div>
+
+        <span class="etu-date-pill">
+          <svg class="ico" style="width: 0.95rem; height: 0.95rem" viewBox="0 0 24 24">
+            <path :d="i.horloge" />
+          </svg>
+          {{ aujourdhui }}
+        </span>
+
         <button
-          class="cloche"
+          class="etu-icon-btn"
           :aria-label="`Notifications, ${nonLues.length} non lue(s)`"
           @click="fenetre.showModal()"
         >
-          <svg viewBox="0 0 24 24"><path :d="i.cloche" /></svg>
-          <span v-if="nonLues.length" class="pastille-notif"></span>
+          <svg class="ico" viewBox="0 0 24 24"><path :d="i.cloche" /></svg>
+          <span v-if="nonLues.length" class="etu-notif-count">{{ nonLues.length }}</span>
         </button>
-        <span class="avatar">{{ initiales }}</span>
+
+        <button class="etu-avatar-btn" aria-label="Mon profil" @click="aller('Mon profil')">
+          <span class="avatar">{{ initiales }}</span>
+        </button>
       </header>
 
       <slot />
 
+      <footer class="etu-footer">
+        <span>© {{ new Date().getFullYear() }} <strong>ENSA Safi</strong> — Université Cadi Ayyad</span>
+        <span>Plateforme <strong>PrésenceQR</strong> · Espace étudiant</span>
+      </footer>
+
       <dialog ref="fenetre">
-        <button class="croix" aria-label="Fermer" @click="fenetre.close()">✕</button>
-        <h2>Notifications</h2>
-        <p>{{ nonLues.length }} notification(s) non lue(s)</p>
-        <button v-if="nonLues.length" @click="marquer(seancesOuvertes.map((s) => s.id))">
+        <div class="etu-dlg-head">
+          <div>
+            <h2>Notifications</h2>
+            <p>{{ nonLues.length }} séance(s) à pointer</p>
+          </div>
+          <button class="etu-icon-btn" aria-label="Fermer" @click="fenetre.close()">✕</button>
+        </div>
+
+        <button
+          v-if="nonLues.length"
+          class="btn btn-sm"
+          @click="marquer(seancesOuvertes.map((s) => s.id))"
+        >
           Tout marquer comme lu
         </button>
-        <div
-          v-for="s in seancesOuvertes"
-          :key="s.id"
-          class="notif"
-          :class="{ lue: s.statut_presence || lues.includes(s.id) }"
-        >
-          <div>
-            <strong>{{ s.statut_presence ? 'Présence enregistrée' : 'Une séance est ouverte' }}</strong>
-            <small>{{ s.module }} · {{ s.nom }}</small>
-          </div>
-          <button
-            v-if="!s.statut_presence"
-            @click="
-              () => {
-                fenetre.close()
-                router.push(`/pointage/${s.id}`)
-              }
-            "
+
+        <div class="etu-notif-list">
+          <div
+            v-for="s in seancesOuvertes"
+            :key="s.id"
+            class="etu-notif-item"
+            :class="{ lue: s.statut_presence || lues.includes(s.id) }"
           >
-            Pointer
-          </button>
+            <div>
+              <strong>{{ s.statut_presence ? 'Présence enregistrée' : 'Séance ouverte' }}</strong>
+              <small>{{ s.module }} · {{ s.nom }}</small>
+            </div>
+            <button
+              v-if="!s.statut_presence"
+              class="btn-primary btn-sm"
+              @click="
+                () => {
+                  fenetre.close()
+                  router.push(`/pointage/${s.id}`)
+                }
+              "
+            >
+              Pointer
+            </button>
+            <span v-else class="pill ok">Pointée</span>
+          </div>
         </div>
-        <p v-if="!seancesOuvertes.length">Aucune notification.</p>
+
+        <div v-if="!seancesOuvertes.length" class="etu-empty" style="padding: 1.5rem 0.5rem">
+          <strong>Tout est à jour</strong>
+          <p>Aucune séance ouverte ne requiert votre présence pour le moment.</p>
+        </div>
       </dialog>
     </div>
   </div>

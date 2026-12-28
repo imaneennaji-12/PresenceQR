@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EtudiantLayout from './EtudiantLayout.vue'
+import qrGuideImg from '@/assets/etudiant/qr-scan-guide.jpg'
 import i from './icones.js'
 
 const route = useRoute()
@@ -21,7 +22,9 @@ const codeValide = ref('')
 
 const origines = { qr: 'QR code', code_court: 'Code court', manuel: 'Saisie manuelle' }
 const fmtDate = (iso) =>
-  iso ? new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '—'
+  iso
+    ? new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+    : '—'
 const fmtHeure = (iso) =>
   iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'
 
@@ -106,82 +109,250 @@ watch(() => [route.params.id, route.query.t], chargerSeance)
 <template>
   <EtudiantLayout :titre="titrePage">
     <main>
-      <div class="rangee egale">
-        <section v-if="confirmation" class="bloc">
-          <h2>{{ confirmation.presence.statut === 'present' ? 'Présence enregistrée' : 'Présence enregistrée (en retard)' }}</h2>
-          <p>{{ confirmation.seance.module }} · {{ confirmation.seance.nom }}</p>
-          <dl>
-            <div><dt>Statut</dt><dd><span class="etat" :class="{ attente: confirmation.presence.statut === 'retard' }">● {{ confirmation.presence.statut === 'retard' ? 'En retard' : 'Présent' }}</span></dd></div>
-            <div><dt>Heure serveur</dt><dd>{{ fmtHeure(confirmation.presence.heure_pointage) }}</dd></div>
-            <div><dt>Origine</dt><dd>{{ origines[confirmation.presence.origine] ?? confirmation.presence.origine }}</dd></div>
+      <section class="etu-page-head">
+        <div>
+          <h1>{{ titrePage }}</h1>
+          <p>Enregistrez votre présence en quelques secondes via QR code ou code court temporaire.</p>
+        </div>
+        <button class="btn" @click="router.push('/etudiant/historique')">
+          <svg class="ico" viewBox="0 0 24 24"><path :d="i.historique" /></svg>
+          Voir l’historique
+        </button>
+      </section>
+
+      <div class="etu-grid-split">
+        <!-- Colonne gauche : action / statut / confirmation -->
+        <section v-if="confirmation" class="etu-card">
+          <div
+            class="etu-confirm-badge"
+            :class="{ warn: confirmation.presence.statut === 'retard' }"
+          >
+            <svg class="ico" style="width: 1.85rem; height: 1.85rem" viewBox="0 0 24 24">
+              <path :d="i.check" />
+            </svg>
+          </div>
+          <div class="etu-card-head" style="margin-bottom: 1rem">
+            <div>
+              <h2>
+                {{
+                  confirmation.presence.statut === 'present'
+                    ? 'Présence enregistrée'
+                    : 'Présence enregistrée (en retard)'
+                }}
+              </h2>
+              <p>{{ confirmation.seance.module }} · {{ confirmation.seance.nom }}</p>
+            </div>
+          </div>
+
+          <dl class="etu-kv">
+            <div class="etu-kv-row">
+              <dt>Statut</dt>
+              <dd>
+                <span class="pill" :class="confirmation.presence.statut === 'retard' ? 'warn' : 'ok'">
+                  {{ confirmation.presence.statut === 'retard' ? 'En retard' : 'Présent' }}
+                </span>
+              </dd>
+            </div>
+            <div class="etu-kv-row">
+              <dt>Heure serveur</dt>
+              <dd class="tabular">{{ fmtHeure(confirmation.presence.heure_pointage) }}</dd>
+            </div>
+            <div class="etu-kv-row">
+              <dt>Méthode</dt>
+              <dd>{{ origines[confirmation.presence.origine] ?? confirmation.presence.origine }}</dd>
+            </div>
           </dl>
-          <div class="boutons" style="margin-top: 1rem">
-            <button class="plein" @click="router.push('/etudiant/historique')">Voir l’historique</button>
+
+          <div class="etu-actions-row">
+            <button class="btn-primary" @click="router.push('/etudiant/historique')">
+              Voir l’historique
+            </button>
             <button class="btn" @click="router.push('/etudiant')">Tableau de bord</button>
           </div>
         </section>
 
-        <section v-else-if="chargement" class="bloc"><p role="status">Chargement…</p></section>
+        <section v-else-if="chargement" class="etu-skeleton tall"></section>
 
-        <section v-else-if="seance" class="bloc">
-          <h2>{{ seance.module }}</h2>
-          <p>{{ seance.nom }}</p>
-          <dl>
-            <div><dt>Groupe</dt><dd>{{ seance.groupe }}</dd></div>
-            <div><dt>Enseignant</dt><dd>{{ seance.enseignant }}</dd></div>
-            <div><dt>Date</dt><dd>{{ fmtDate(seance.debut) }}</dd></div>
-            <div><dt>Horaires</dt><dd>{{ fmtHeure(seance.debut) }} – {{ fmtHeure(seance.fin) }}</dd></div>
+        <section v-else-if="seance" class="etu-card">
+          <div class="etu-card-head">
+            <div>
+              <h2>{{ seance.module }}</h2>
+              <p>{{ seance.nom }}</p>
+            </div>
+            <span v-if="seance.dejaPointee" class="pill ok">Déjà pointée</span>
+            <span v-else-if="seance.raisonBlocage" class="pill bad">Indisponible</span>
+            <span v-else class="pill info">Prête au pointage</span>
+          </div>
+
+          <dl class="etu-kv">
+            <div class="etu-kv-row">
+              <dt>Groupe</dt>
+              <dd>{{ seance.groupe }}</dd>
+            </div>
+            <div class="etu-kv-row">
+              <dt>Enseignant</dt>
+              <dd>{{ seance.enseignant }}</dd>
+            </div>
+            <div class="etu-kv-row">
+              <dt>Date</dt>
+              <dd style="text-transform: capitalize">{{ fmtDate(seance.debut) }}</dd>
+            </div>
+            <div class="etu-kv-row">
+              <dt>Horaires</dt>
+              <dd class="tabular">{{ fmtHeure(seance.debut) }} – {{ fmtHeure(seance.fin) }}</dd>
+            </div>
           </dl>
-          <p v-if="seance.dejaPointee" class="succes" style="margin-top: 0.8rem" role="status">
-            Déjà pointée à {{ fmtHeure(seance.presence?.heurePointage) }}.
+
+          <p v-if="seance.dejaPointee" class="etu-alert ok" style="margin-top: 1rem" role="status">
+            Présence déjà validée à {{ fmtHeure(seance.presence?.heurePointage) }}.
           </p>
-          <p v-else-if="seance.raisonBlocage" class="alerte" style="margin-top: 0.8rem" role="alert">
+          <p
+            v-else-if="seance.raisonBlocage"
+            class="etu-alert bad"
+            style="margin-top: 1rem"
+            role="alert"
+          >
             {{ seance.raisonBlocage }}
           </p>
-          <form v-else-if="idSession && !jeton && !codeValide" class="formulaire" style="margin-top: 0.9rem" @submit.prevent="verifierCode">
-            <label>Code court<input v-model="codeCourt" class="code-input" maxlength="6" autocomplete="off" placeholder="A1B2C3" required /></label>
-            <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-            <button class="plein" :disabled="occupe">Vérifier le code</button>
+
+          <form
+            v-else-if="idSession && !jeton && !codeValide"
+            class="etu-form"
+            style="margin-top: 1.15rem"
+            @submit.prevent="verifierCode"
+          >
+            <div class="etu-field">
+              <label for="code-seance">Code court projeté (6 caractères)</label>
+              <input
+                id="code-seance"
+                v-model="codeCourt"
+                class="etu-code-input"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="A1B2C3"
+                required
+              />
+            </div>
+            <p v-if="erreur" class="etu-alert bad" role="alert">{{ erreur }}</p>
+            <div class="etu-actions-row" style="margin-top: 0.25rem">
+              <button class="btn-primary" :disabled="occupe">
+                {{ occupe ? 'Vérification…' : 'Vérifier le code' }}
+              </button>
+            </div>
           </form>
+
           <template v-else>
-            <p v-if="seance.statutPrevu === 'retard'" style="margin-top: 0.8rem">Seuil de retard dépassé.</p>
-            <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-            <div class="boutons" style="margin-top: 1rem">
-              <button class="plein" :disabled="occupe" @click="confirmer">
-                <svg viewBox="0 0 24 24"><path :d="i.check" /></svg>Confirmer ma présence
+            <p
+              v-if="seance.statutPrevu === 'retard'"
+              class="etu-alert warn"
+              style="margin-top: 1rem"
+            >
+              Le seuil de retard est dépassé : votre présence sera enregistrée avec le statut « En retard ».
+            </p>
+            <p v-if="erreur" class="etu-alert bad" style="margin-top: 0.8rem" role="alert">
+              {{ erreur }}
+            </p>
+            <div class="etu-actions-row">
+              <button class="btn-primary" :disabled="occupe" @click="confirmer">
+                <svg class="ico" viewBox="0 0 24 24"><path :d="i.check" /></svg>
+                {{ occupe ? 'Validation…' : 'Confirmer ma présence' }}
               </button>
               <button v-if="codeValide" class="btn" @click="resetCode">Autre code</button>
             </div>
           </template>
         </section>
 
-        <section v-if="!idSession && !confirmation && !seance" class="bloc">
-          <h2>Code court de séance</h2>
-          <p>Entrez le code à 6 caractères affiché près du QR code.</p>
-          <form class="formulaire" @submit.prevent="verifierCode">
-            <label>Code de séance<input v-model="codeCourt" class="code-input" maxlength="6" autocomplete="off" placeholder="A1B2C3" required /></label>
-            <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-            <button class="plein" :disabled="occupe">Vérifier le code</button>
+        <section v-if="!idSession && !confirmation && !seance" class="etu-card">
+          <div class="etu-card-head">
+            <div>
+              <h2>Saisir le code court</h2>
+              <p>Entrez le code à 6 caractères affiché sous le QR code du projecteur.</p>
+            </div>
+            <span class="etu-chip">Hexadécimal</span>
+          </div>
+
+          <form class="etu-form" @submit.prevent="verifierCode">
+            <div class="etu-field">
+              <label for="code-court">Code de séance</label>
+              <input
+                id="code-court"
+                v-model="codeCourt"
+                class="etu-code-input"
+                maxlength="6"
+                autocomplete="off"
+                placeholder="A1B2C3"
+                required
+              />
+              <small>Les lettres A–F et chiffres 0–9 ne sont pas sensibles à la casse.</small>
+            </div>
+            <p v-if="erreur" class="etu-alert bad" role="alert">{{ erreur }}</p>
+            <div class="etu-actions-row" style="margin-top: 0.25rem">
+              <button class="btn-primary" :disabled="occupe">
+                <svg class="ico" viewBox="0 0 24 24"><path :d="i.scan" /></svg>
+                {{ occupe ? 'Vérification…' : 'Vérifier le code' }}
+              </button>
+            </div>
           </form>
         </section>
 
-        <section v-if="idSession && !chargement && !seance && erreur" class="bloc">
-          <h2>Pointage impossible</h2>
-          <p class="alerte" role="alert">{{ erreur }}</p>
-          <div class="boutons">
-            <button class="plein" @click="router.push('/etudiant/scanner')">Utiliser le code court</button>
+        <section v-if="idSession && !chargement && !seance && erreur" class="etu-card">
+          <div class="etu-card-head">
+            <div>
+              <h2>Pointage impossible</h2>
+              <p>Nous n’avons pas pu valider le lien de cette séance.</p>
+            </div>
+          </div>
+          <p class="etu-alert bad" role="alert">{{ erreur }}</p>
+          <div class="etu-actions-row">
+            <button class="btn-primary" @click="router.push('/etudiant/scanner')">
+              Utiliser le code court
+            </button>
             <button class="btn" @click="router.push('/etudiant')">Tableau de bord</button>
           </div>
         </section>
 
-        <section class="bloc">
-          <h2>Pointage par QR code</h2>
-          <p>Scannez le QR code projeté avec l’appareil photo de votre téléphone.</p>
-          <dl>
-            <div><dt>Heure</dt><dd>Fixée par le serveur uniquement</dd></div>
-            <div><dt>Code</dt><dd>Valide pour une courte durée</dd></div>
-            <div><dt>Unicité</dt><dd>Une présence par séance</dd></div>
-          </dl>
+        <!-- Colonne droite : Guide visuel QR & Sécurité -->
+        <section class="etu-card">
+          <img
+            class="etu-guide-img"
+            :src="qrGuideImg"
+            alt="Illustration de scan QR sécurisé"
+          />
+          <div class="etu-card-head" style="margin-bottom: 0.9rem">
+            <div>
+              <h2>Pointage sécurisé par QR</h2>
+              <p>Scannez le code projeté en salle avec l’appareil photo de votre téléphone.</p>
+            </div>
+          </div>
+          <div class="etu-trust-list">
+            <div class="etu-trust-row">
+              <span class="etu-kpi-ico blue">
+                <svg class="ico" viewBox="0 0 24 24"><path :d="i.horloge" /></svg>
+              </span>
+              <div>
+                <strong>Horodatage serveur garanti</strong>
+                <small>L’heure de pointage est fixée exclusivement par le serveur.</small>
+              </div>
+            </div>
+            <div class="etu-trust-row">
+              <span class="etu-kpi-ico indigo">
+                <svg class="ico" viewBox="0 0 24 24"><path :d="i.cadenas" /></svg>
+              </span>
+              <div>
+                <strong>Code à rotation rapide</strong>
+                <small>Chaque jeton QR et code court expire automatiquement.</small>
+              </div>
+            </div>
+            <div class="etu-trust-row">
+              <span class="etu-kpi-ico ok">
+                <svg class="ico" viewBox="0 0 24 24"><path :d="i.checkCircle" /></svg>
+              </span>
+              <div>
+                <strong>Unicité vérifiée</strong>
+                <small>Une seule présence est enregistrée par étudiant et par séance.</small>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </main>

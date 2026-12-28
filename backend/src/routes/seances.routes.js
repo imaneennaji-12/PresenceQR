@@ -321,5 +321,19 @@ router.patch("/:id/justifications/:idJustification", async (req, res) => {
     client.release();
   }
 });
+// Clôture automatique (P1-F27) : vérifiée par le serveur, avec son heure
+async function cloturerSeancesTerminees() {
+  try {
+    await pool.query(
+      `UPDATE seances SET statut = 'cloturee'
+       WHERE statut = 'ouverte'
+         AND NOW() > date_heure_fin + make_interval(mins => delai_grace_minutes)`
+    );
+  } catch (error) {
+    console.error("Clôture automatique :", error.message);
+  }
+}
+cloturerSeancesTerminees();
+setInterval(cloturerSeancesTerminees, 30_000).unref();
 
 export default router;

@@ -23,6 +23,7 @@ const router = createRouter({
     },
     { path: '/prof/qr/:id', component: () => import('@/views/SeanceQR.vue'), meta: { connecte: true, role: 'enseignant' } },
     { path: '/prof/bilan', component: () => import('@/views/enseignant/Bilan.vue'), meta: { connecte: true, role: 'enseignant' } },
+    { path: '/prof/justifications', component: () => import('@/views/enseignant/Justifications.vue'), meta: { connecte: true, role: 'enseignant' } },
   ],
 })
 

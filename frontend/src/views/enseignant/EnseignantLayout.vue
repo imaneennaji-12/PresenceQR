@@ -63,6 +63,7 @@ async function deconnexion() {
         <router-link to="/prof"><svg viewBox="0 0 24 24"><path :d="i.bord" /></svg>Mes séances</router-link>
         <router-link to="/prof/seance"><svg viewBox="0 0 24 24"><path :d="i.scan" /></svg>Nouvelle séance</router-link>
         <router-link to="/prof/bilan"><svg viewBox="0 0 24 24"><path :d="i.historique" /></svg>Bilan</router-link>
+        <router-link to="/prof/justifications"><svg viewBox="0 0 24 24"><path :d="i.historique" /></svg>Justifications</router-link>
       </nav>
       <div class="moi"><span class="avatar">{{ initiales }}</span>{{ nom }}</div>
       <button class="sortie" @click="deconnexion"><svg viewBox="0 0 24 24"><path :d="i.sortie" /></svg>Déconnexion</button>

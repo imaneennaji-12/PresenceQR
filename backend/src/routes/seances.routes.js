@@ -260,4 +260,66 @@ router.delete("/:id/presences/:idEtudiant", async (req, res) => {
   );
 });
 
+// Justifications d'une séance du professeur connecté
+router.get("/:id/justifications", async (req, res) => {
+  const seance = await pool.query(
+    "SELECT 1 FROM seances WHERE id_session = $1 AND id_enseignant = $2",
+    [req.params.id, req.idEnseignant]
+  );
+  if (!seance.rowCount) return res.status(404).json({ message: "Séance introuvable" });
+
+  const { rows } = await pool.query(
+    `SELECT j.id_justification, u.nom AS nom_etudiant, j.motif, j.statut,
+       j.commentaire_enseignant, j.date_depot
+     FROM justifications j
+     JOIN utilisateurs u ON u.id_utilisateur = j.id_etudiant
+     WHERE j.id_session = $1
+     ORDER BY j.date_depot DESC`,
+    [req.params.id]
+  );
+  res.json({ justifications: rows });
+});
+
+// Accepter ou refuser, une seule fois, avec journal d'audit
+router.patch("/:id/justifications/:idJustification", async (req, res) => {
+  const idJ = req.params.idJustification;
+  const { statut, commentaire = "" } = req.body ?? {};
+  if (!/^\d{1,9}$/.test(idJ) || !["acceptee", "refusee"].includes(statut) ||
+      typeof commentaire !== "string" || commentaire.length > 1000) {
+    return res.status(400).json({ message: "Données invalides" });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows, rowCount } = await client.query(
+      `UPDATE justifications j SET statut = $1, commentaire_enseignant = $2,
+         id_enseignant_traitement = $3, date_traitement = NOW()
+       FROM seances s
+       WHERE s.id_session = j.id_session AND s.id_enseignant = $3
+         AND j.id_session = $4 AND j.id_justification = $5 AND j.statut = 'en_attente'
+       RETURNING j.commentaire_enseignant`,
+      [statut, commentaire.trim() || null, req.idEnseignant, req.params.id, idJ]
+    );
+    if (!rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ message: "Demande introuvable ou déjà traitée" });
+    }
+    await client.query(
+      `INSERT INTO journal_audit (id_auteur, action, table_concernee,
+         enregistrement_id, ancienne_valeur, nouvelle_valeur)
+       VALUES ($1, 'DECISION_JUSTIFICATION', 'justifications', $2, $3, $4)`,
+      [req.idEnseignant, idJ, { statut: "en_attente" },
+       { statut, commentaire: rows[0].commentaire_enseignant }]
+    );
+    await client.query("COMMIT");
+    res.json({ message: statut === "acceptee" ? "Justification acceptée." : "Justification refusée." });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+});
+
 export default router;

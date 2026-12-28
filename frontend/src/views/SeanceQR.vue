@@ -28,9 +28,9 @@ async function charger() {
 
     code.value = data.code
     image.value = await QRCode.toDataURL(data.url, {
-      width: 400,
-      margin: 2
-    })
+  width: 800,
+  errorCorrectionLevel: 'M'
+})
 
     erreur.value = ''
   } catch (error) {
@@ -64,7 +64,7 @@ onUnmounted(() => {
     <p>Séance numéro : {{ id }}</p>
 
     <div v-if="image">
-      <img :src="image" alt="QR Code de présence" />
+      <img :src="image" alt="QR Code de présence" style="width: min(70vh, 85vw)" />
       <h2>Code : {{ code }}</h2>
       <p>Présentez ce QR Code aux étudiants.</p>
       <button @click="cloturer">Clôturer la séance</button>

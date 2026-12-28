@@ -13,8 +13,41 @@ const router = createRouter({
       component: () => import('@/views/auth/MotDePasse.vue'),
       meta: { connecte: true },
     },
-    { path: '/admin', component: Accueil, meta: { connecte: true, role: 'administrateur' } },
-    { path: '/prof', component: () => import('@/views/enseignant/DashboardEnseignant.vue'), meta: { connecte: true, role: 'enseignant' } },
+    {
+      path: '/admin',
+      component: () => import('@/views/admin/DashboardAdmin.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/admin/utilisateurs',
+      component: () => import('@/views/admin/Utilisateurs.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/admin/modules',
+      component: () => import('@/views/admin/Modules.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/admin/groupes',
+      component: () => import('@/views/admin/Groupes.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/admin/rapports',
+      component: () => import('@/views/admin/Rapports.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/admin/parametres',
+      component: () => import('@/views/admin/Parametres.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
+      path: '/prof',
+      component: () => import('@/views/enseignant/DashboardEnseignant.vue'),
+      meta: { connecte: true, role: 'enseignant' },
+    },
     { path: '/etudiant', component: Accueil, meta: { connecte: true, role: 'etudiant' } },
     {
       path: '/prof/seance',

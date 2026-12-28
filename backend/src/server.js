@@ -4,13 +4,13 @@ import dotenv from "dotenv";
 import healthRoutes from "./routes/health.routes.js";
 import seancesRoutes from "./routes/seances.routes.js";
 import brancherAuth from "./auth/auth.setup.js";
+import adminRoutes from "./interfaces/admin/admin.routes.js";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
 app.disable("x-powered-by"); // ne pas annoncer Express
+const PORT = process.env.PORT || 3000;
 
 app.use(
   cors({
@@ -23,12 +23,13 @@ brancherAuth(app); // ajoute le login (et la lecture du JSON)
 // Enregistrement des routes
 app.use("/api/health", healthRoutes);
 app.use("/api/seances", seancesRoutes);
+app.use("/api/admin", adminRoutes);
 
-// Erreurs : le détail reste dans le terminal, jamais dans la réponse
+// Dernier filet : message simple au client, détail seulement dans le terminal
 app.use((err, req, res, next) => {
-  console.error(err);
-  const statut = err.status ?? 500;
-  res.status(statut).json({ message: statut < 500 ? "Requête invalide" : "Erreur serveur" });
+  const statut = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (statut === 500) console.error(err);
+  res.status(statut).json({ message: statut === 500 ? "Erreur interne" : "Demande invalide" });
 });
 
 // Démarrage du serveur

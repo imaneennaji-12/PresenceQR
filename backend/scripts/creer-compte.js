@@ -15,12 +15,12 @@ try {
   let groupeId = null
   if (groupe) {
     const g = await pool.query(
-      'INSERT INTO groupes (nom) VALUES ($1) ON CONFLICT (nom) DO UPDATE SET nom = EXCLUDED.nom RETURNING id',
+      'INSERT INTO groupes (nom_groupe) VALUES ($1) ON CONFLICT (nom_groupe) DO UPDATE SET nom_groupe = EXCLUDED.nom_groupe RETURNING id_groupe',
       [groupe])
-    groupeId = g.rows[0].id
+    groupeId = g.rows[0].id_groupe
   }
   await pool.query(
-    'INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role, groupe_id) VALUES ($1,$2,$3,$4,$5)',
+    'INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role, id_groupe, doit_changer_mot_de_passe) VALUES ($1,$2,$3,$4,$5,TRUE)',
     [nom, email, await bcrypt.hash(mdp, 12), role, groupeId])
   console.log('Compte créé.')
 } catch (e) {

@@ -23,7 +23,7 @@ export function computeFeatures(history, dateHeureDebut) {
 export function featuresFromEntities(sessions, presences, idEtudiant, cible) {
   const venues = new Set(presences.filter((p) => p.id_etudiant === idEtudiant).map((p) => p.id_session))
   const history = sessions
-    .filter((s) => s.id_groupe === cible.id_groupe && s.statut === 'CLOTUREE' && s.date_heure_debut < cible.date_heure_debut)
+    .filter((s) => s.id_groupe === cible.id_groupe && String(s.statut).toLowerCase() === 'cloturee' && s.date_heure_debut < cible.date_heure_debut)
     .sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
     .map((s) => venues.has(s.id_session)) // PRESENT et RETARD comptent comme présent
   return computeFeatures(history, cible.date_heure_debut)

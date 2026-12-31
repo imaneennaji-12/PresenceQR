@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice" fill="none">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1200" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1C1B"/>
+      <stop offset="52%" stop-color="#2B1E16"/>
+      <stop offset="100%" stop-color="#5B341C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="84%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#C76F37" stop-opacity="0.48"/>
+      <stop offset="55%" stop-color="#C76F37" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#C76F37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave1" x1="0" y1="200" x2="1200" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFA879" stop-opacity="0.02"/>
+      <stop offset="55%" stop-color="#EFA879" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#C76F37" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0" y1="260" x2="1200" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C76F37" stop-opacity="0.04"/>
+      <stop offset="65%" stop-color="#EFA879" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="380" fill="url(#base)"/>
+  <rect width="1200" height="380" fill="url(#glow)"/>
+
+  <!-- Fine architectural grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1">
+    <path d="M0 95H1200M0 190H1200M0 285H1200"/>
+    <path d="M150 0V380M300 0V380M450 0V380M600 0V380M750 0V380M900 0V380M1050 0V380"/>
+  </g>
+
+  <!-- Subtle Moroccan-inspired pointed arch silhouettes on right -->
+  <g stroke="#EFA879" stroke-opacity="0.16" stroke-width="1.5">
+    <path d="M900 380V190C900 130 950 92 990 66C1030 92 1080 130 1080 190V380"/>
+    <path d="M980 380V215C980 168 1020 136 1055 114C1090 136 1130 168 1130 215V380"/>
+  </g>
+
+  <!-- Silky contour waves -->
+  <path d="M-40 270C180 175 340 330 580 235C820 140 990 250 1240 120V380H-40Z" fill="url(#wave1)"/>
+  <path d="M-40 315C210 230 390 355 640 265C890 175 1030 295 1240 185V380H-40Z" fill="url(#wave2)"/>
+  <path d="M-40 255C180 160 340 315 580 220C820 125 990 235 1240 105" stroke="#EFA879" stroke-opacity="0.28" stroke-width="1.25"/>
+</svg>

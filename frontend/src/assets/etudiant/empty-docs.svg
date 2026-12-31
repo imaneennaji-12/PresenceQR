@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="320" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF8F5"/>
+      <stop offset="100%" stop-color="#F2ECE6"/>
+    </linearGradient>
+    <linearGradient id="folderBack" x1="78" y1="54" x2="240" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7D8CB"/>
+      <stop offset="100%" stop-color="#D4BBA5"/>
+    </linearGradient>
+    <linearGradient id="folderFront" x1="74" y1="88" x2="244" y2="182" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#F8F3EE" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="210" y1="52" x2="256" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#228B54"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+    <filter id="shadow" x="45" y="40" width="235" height="175" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#2B1E16" flood-opacity="0.12"/>
+    </filter>
+    <filter id="badgeShadow" x="196" y="44" width="76" height="76" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#166534" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect width="320" height="220" rx="22" fill="url(#bg)"/>
+  <circle cx="256" cy="48" r="56" fill="#C76F37" fill-opacity="0.08"/>
+  <circle cx="62" cy="176" r="46" fill="#2B1E16" fill-opacity="0.04"/>
+
+  <g filter="url(#shadow)">
+    <!-- Back folder -->
+    <path d="M78 72C78 63.163 85.163 56 94 56H136.5C141.8 56 146.75 58.65 149.7 63.05L156 72.5H226C234.837 72.5 242 79.663 242 88.5V162C242 170.837 234.837 178 226 178H94C85.163 178 78 170.837 78 162V72Z" fill="url(#folderBack)"/>
+    <!-- Crisp inner paper sheet -->
+    <rect x="96" y="66" width="128" height="90" rx="10" fill="#FFFFFF" stroke="#E7E1DC" stroke-width="1.5"/>
+    <rect x="114" y="84" width="54" height="6" rx="3" fill="#C76F37" fill-opacity="0.35"/>
+    <rect x="114" y="99" width="90" height="5" rx="2.5" fill="#E7E1DC"/>
+    <rect x="114" y="111" width="72" height="5" rx="2.5" fill="#EFEAE5"/>
+    <!-- Front translucent panel -->
+    <path d="M74 106C74 97.163 81.163 90 90 90H230C238.837 90 246 97.163 246 106V162C246 170.837 238.837 178 230 178H90C81.163 178 74 170.837 74 162V106Z" fill="url(#folderFront)" stroke="#E3D7CC" stroke-width="1.5"/>
+    <rect x="138" y="102" width="44" height="4" rx="2" fill="#C76F37" fill-opacity="0.55"/>
+    <rect x="98" y="128" width="96" height="5" rx="2.5" fill="#EFEAE5"/>
+    <rect x="98" y="141" width="62" height="5" rx="2.5" fill="#F2ECE6"/>
+  </g>
+
+  <!-- Terracotta decorative ring -->
+  <circle cx="234" cy="76" r="29" stroke="#C76F37" stroke-opacity="0.28" stroke-width="2"/>
+  <!-- Sage-emerald checkmark badge -->
+  <g filter="url(#badgeShadow)">
+    <circle cx="234" cy="76" r="22" fill="url(#badge)"/>
+    <path d="M224.5 76.2L231 82.5L244 69.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

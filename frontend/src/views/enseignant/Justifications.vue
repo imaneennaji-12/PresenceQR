@@ -1,6 +1,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import EnseignantLayout from './EnseignantLayout.vue'
+import campusGroupes from '@/assets/admin/campus-groupes.jpg'
+import i from './icones.js'
+
+defineOptions({ name: 'JustificationsEnseignant' })
 
 const seances = ref([])
 const seance = ref('')
@@ -92,25 +96,55 @@ onMounted(chargerSeances)
 </script>
 
 <template>
-  <EnseignantLayout titre="Gestion des justifications">
+  <EnseignantLayout titre="Justifications">
     <main>
-      <div class="tete">
+      <section class="ens-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
         <div>
           <h2>Gestion des justifications</h2>
-          <p>Consultez et traitez les demandes de justification d'absence.</p>
+          <p>Consultez et traitez les demandes de justification d’absence de vos séances.</p>
         </div>
-      </div>
+      </section>
 
-      <section class="cartes">
-        <article class="c2"><span>◷</span> En attente <strong>{{ statistiques.attente }}</strong></article>
-        <article class="c5"><span>✓</span> Acceptées <strong>{{ statistiques.acceptees }}</strong></article>
-        <article class="c4"><span>✕</span> Refusées <strong>{{ statistiques.refusees }}</strong></article>
+      <section class="cartes trois">
+        <article class="kpi">
+          <span class="kpi-icone brand">
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i.horloge" /></svg>
+          </span>
+          <div class="kpi-corps">
+            <strong>{{ statistiques.attente }}</strong>
+            <span class="kpi-label">En attente</span>
+          </div>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-icone ok">
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i.checkCircle" /></svg>
+          </span>
+          <div class="kpi-corps">
+            <strong>{{ statistiques.acceptees }}</strong>
+            <span class="kpi-label">Acceptées</span>
+          </div>
+        </article>
+
+        <article class="kpi">
+          <span class="kpi-icone bad">
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i.xCircle" /></svg>
+          </span>
+          <div class="kpi-corps">
+            <strong>{{ statistiques.refusees }}</strong>
+            <span class="kpi-label">Refusées</span>
+          </div>
+        </article>
       </section>
 
       <section class="bloc">
-        <h2>Sélectionner une séance</h2>
-        <p>Choisissez une séance pour consulter ses demandes.</p>
-        <form @submit.prevent="afficher">
+        <div class="tete">
+          <div>
+            <h2>Sélectionner une séance</h2>
+            <p class="sous">Choisissez une séance pour consulter ses demandes.</p>
+          </div>
+        </div>
+        <form class="ens-form-ligne" @submit.prevent="afficher">
           <label>
             Séance
             <select v-model="seance" required>
@@ -126,14 +160,14 @@ onMounted(chargerSeances)
         </form>
       </section>
 
-      <p v-if="erreur" class="alerte">{{ erreur }}</p>
-      <p v-if="succes" class="succes">{{ succes }}</p>
+      <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
+      <p v-if="succes" class="succes" role="status">{{ succes }}</p>
 
       <section v-if="seance" class="bloc">
         <div class="tete">
           <div>
             <h2>Demandes de justification</h2>
-            <p>{{ justifications.length }} demande(s)</p>
+            <p class="sous tabular">{{ justifications.length }} demande(s)</p>
           </div>
         </div>
 
@@ -149,20 +183,20 @@ onMounted(chargerSeances)
           </button>
         </div>
 
-        <p v-if="chargement">Chargement des demandes...</p>
-        <p v-else-if="!listeFiltree.length">Aucune demande dans cette catégorie.</p>
+        <p v-if="chargement" class="vide">Chargement des demandes...</p>
+        <p v-else-if="!listeFiltree.length" class="vide">Aucune demande dans cette catégorie.</p>
 
-        <div v-else>
-          <div v-for="j in listeFiltree" :key="j.id_justification" class="demande">
+        <div v-else class="demande-liste">
+          <div v-for="j in listeFiltree" :key="j.id_justification" class="demande" :class="j.statut">
             <div class="demande-tete">
               <strong>{{ j.nom_etudiant }}</strong>
-              <span class="etat" :class="{ attente: j.statut === 'en_attente', non: j.statut === 'refusee' }">
+              <span class="etat" :class="j.statut">
                 {{ libelles[j.statut] }}
               </span>
             </div>
 
             <p>{{ j.motif }}</p>
-            <small>Déposée le : {{ dateFormatee(j.date_depot) }}</small>
+            <small class="tabular">Déposée le : {{ dateFormatee(j.date_depot) }}</small>
 
             <div v-if="j.commentaire_enseignant" class="reponse">
               <strong>Commentaire :</strong> {{ j.commentaire_enseignant }}
@@ -181,8 +215,18 @@ onMounted(chargerSeances)
             </div>
 
             <div v-if="j.statut === 'en_attente'" class="actions">
-              <button class="plein" :disabled="traitement !== null" @click="traiter(j, 'acceptee')">Accepter</button>
-              <button :disabled="traitement !== null" @click="traiter(j, 'refusee')">Refuser</button>
+              <button class="plein btn-sm" :disabled="traitement !== null" @click="traiter(j, 'acceptee')">
+                <svg class="ico" style="width: 0.9rem; height: 0.9rem" viewBox="0 0 24 24">
+                  <path :d="i.check" />
+                </svg>
+                Accepter
+              </button>
+              <button class="danger btn-sm" :disabled="traitement !== null" @click="traiter(j, 'refusee')">
+                <svg class="ico" style="width: 0.9rem; height: 0.9rem" viewBox="0 0 24 24">
+                  <path :d="i.xCircle" />
+                </svg>
+                Refuser
+              </button>
             </div>
           </div>
         </div>

@@ -10,4 +10,11 @@ export default {
   params: 'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2l9 5v10l-9 5-9-5V7z',
   cloche: 'M6 16v-6a6 6 0 0112 0v6l2 2H4zM10 21h4',
   sortie: 'M10 4H4v16h6M9 12h11M16 8l4 4-4 4',
+  calendrier: 'M4 6h16v14H4zM4 10h16M8 3v3M16 3v3',
+  telecharger: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  fleche: 'M4 12h16M14 6l6 6-6 6',
+  plus: 'M12 5v14M5 12h14',
+  loupe: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+  crayon: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  desactiver: 'M12 3v9M6.3 6.8a8 8 0 1011.4 0',
 }

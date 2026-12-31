@@ -1,5 +1,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import i from './icones.js'
+
+defineOptions({ name: 'PresencesSeance' })
 
 const props = defineProps({ id: { type: String, required: true } })
 const liste = ref(null)
@@ -38,31 +41,58 @@ onUnmounted(() => clearInterval(minuteur))
 
 <template>
   <section>
-    <p v-if="erreur">{{ erreur }}</p>
+    <p v-if="erreur" class="alerte" style="margin-bottom: 0.9rem">{{ erreur }}</p>
     <template v-if="liste">
-      <h2>Présents : {{ liste.presents }} / {{ liste.effectif }}</h2>
-      <div class="jauge"><i :style="{ width: (liste.effectif ? (100 * liste.presents) / liste.effectif : 0) + '%' }"></i></div>
+      <div class="presences-tete">
+        <div>
+          <h2>Suivi en direct</h2>
+          <p class="sous">Mise à jour automatique toutes les 3 secondes</p>
+        </div>
+        <strong>{{ liste.presents }} / {{ liste.effectif }} présents</strong>
+      </div>
+
+      <div class="jauge">
+        <i :style="{ width: (liste.effectif ? (100 * liste.presents) / liste.effectif : 0) + '%' }"></i>
+      </div>
+
       <div class="defile">
-      <table>
-        <thead>
-          <tr><th>Nom</th><th>Statut</th><th>Heure</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="e in liste.etudiants" :key="e.id">
-            <td>{{ e.nom }}</td>
-            <td><span class="etat" :class="e.statut || 'absent'">{{ e.statut === 'present' ? 'Présent' : e.statut === 'retard' ? 'En retard' : 'Absent' }}</span></td>
-            <td>{{ heure(e.heure) }}</td>
-            <td>
-              <button v-if="e.statut" @click="modifier(e)">Retirer</button>
-              <template v-else>
-                <button @click="modifier(e, 'present')">Présent</button>
-                <button @click="modifier(e, 'retard')">En retard</button>
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Statut</th>
+              <th>Heure</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="e in liste.etudiants" :key="e.id">
+              <td><strong>{{ e.nom }}</strong></td>
+              <td>
+                <span class="etat" :class="e.statut || 'absent'">
+                  {{ e.statut === 'present' ? 'Présent' : e.statut === 'retard' ? 'En retard' : 'Absent' }}
+                </span>
+              </td>
+              <td class="tabular" style="color: var(--muted)">{{ heure(e.heure) || '—' }}</td>
+              <td>
+                <div class="actions">
+                  <button v-if="e.statut" class="danger btn-sm" @click="modifier(e)">
+                    <svg class="ico" style="width: 0.85rem; height: 0.85rem" viewBox="0 0 24 24">
+                      <path :d="i.xCircle" />
+                    </svg>
+                    Retirer
+                  </button>
+                  <template v-else>
+                    <button class="contour-brand btn-sm" @click="modifier(e, 'present')">Présent</button>
+                    <button class="btn-sm" @click="modifier(e, 'retard')">En retard</button>
+                  </template>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </template>
+    <p v-else-if="!erreur" class="vide">Chargement de la liste…</p>
   </section>
 </template>

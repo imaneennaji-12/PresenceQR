@@ -3,6 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AdminLayout from './AdminLayout.vue'
 import Assiduite from './Assiduite.vue'
+import campusGroupes from '@/assets/admin/campus-groupes.jpg'
+import i from './icones.js'
+
+defineOptions({ name: 'UtilisateursAdmin' })
 
 const route = useRoute()
 const data = ref({ utilisateurs: [], groupes: [] })
@@ -22,20 +26,43 @@ const fenetre = ref(null)
 const noms = { administrateur: 'Administrateur', enseignant: 'Enseignant', etudiant: 'Étudiant' }
 const pages = { etudiant: 'Étudiants', enseignant: 'Enseignants' }
 const titre = computed(() => pages[route.query.role] ?? 'Utilisateurs')
-watch(() => route.query.role, (r) => {
-  role.value = pages[r] ? r : ''
-  texte.value = statut.value = ''
-}, { immediate: true })
-const initiales = (nom) => nom.split(' ').map((m) => m[0]).join('').slice(0, 2).toUpperCase()
+
+watch(
+  () => route.query.role,
+  (r) => {
+    role.value = pages[r] ? r : ''
+    texte.value = statut.value = ''
+  },
+  { immediate: true },
+)
+
+const initiales = (nom) =>
+  nom
+    .split(' ')
+    .filter(Boolean)
+    .map((m) => m[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+const tonAvatar = (r) =>
+  r === 'etudiant' ? 'ton-blue' : r === 'enseignant' ? 'ton-brand' : ''
+
 const ic = {
   importer: 'M12 3v12M7 8l5-5 5 5M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4',
-  plus: 'M12 5v14M5 12h14',
-  loupe: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
-  crayon: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  plus: i.plus,
+  loupe: i.loupe,
+  crayon: i.crayon,
 }
-const liste = computed(() => data.value.utilisateurs.filter((u) =>
-  (u.nom + ' ' + u.email).toLowerCase().includes(texte.value.toLowerCase()) &&
-  (!role.value || u.role === role.value) && (!statut.value || String(u.actif) === statut.value)))
+
+const liste = computed(() =>
+  data.value.utilisateurs.filter(
+    (u) =>
+      (u.nom + ' ' + u.email).toLowerCase().includes(texte.value.toLowerCase()) &&
+      (!role.value || u.role === role.value) &&
+      (!statut.value || String(u.actif) === statut.value),
+  ),
+)
 
 async function api(url = '', options) {
   erreur.value = ''
@@ -51,12 +78,15 @@ async function api(url = '', options) {
     occupe.value = false
   }
 }
+
 const envoyer = (url, method, corps) =>
   api(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+
 const charger = async () => {
   const j = await api('/utilisateurs')
   if (j) data.value = j
 }
+
 function ouvrirImport() {
   demande.value = null
   form.value = resultat.value = null
@@ -64,6 +94,7 @@ function ouvrirImport() {
   modeImport.value = true
   fenetre.value.showModal()
 }
+
 function modele() {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob(['\uFEFFnom;email;role;groupe\n'], { type: 'text/csv' }))
@@ -71,6 +102,7 @@ function modele() {
   a.click()
   URL.revokeObjectURL(a.href)
 }
+
 function ouvrir(u, seulementLire = false) {
   modeImport.value = false
   demande.value = null
@@ -80,6 +112,7 @@ function ouvrir(u, seulementLire = false) {
   erreur.value = ''
   fenetre.value.showModal()
 }
+
 async function enregistrer() {
   const f = form.value
   const j = f.id
@@ -90,25 +123,30 @@ async function enregistrer() {
   else fenetre.value.close()
   charger()
 }
+
 function montrer(r) {
   modeImport.value = false
   form.value = null
   resultat.value = r
   if (!fenetre.value.open) fenetre.value.showModal()
 }
-function confirmer(titre, u, action) {
+
+function confirmer(titreConf, u, action) {
   form.value = resultat.value = null
   modeImport.value = false
   erreur.value = ''
-  demande.value = { titre, texte: `${u.nom} · ${u.email}`, action }
+  demande.value = { titre: titreConf, texte: `${u.nom} · ${u.email}`, action }
   if (!fenetre.value.open) fenetre.value.showModal()
 }
-const basculer = (u) => confirmer(u.actif ? 'Désactiver le compte ?' : 'Activer le compte ?', u, async () => {
-  await envoyer('/utilisateurs/' + u.id, 'PATCH', { actif: !u.actif })
-  if (erreur.value) return
-  fenetre.value.close()
-  charger()
-})
+
+const basculer = (u) =>
+  confirmer(u.actif ? 'Désactiver le compte ?' : 'Activer le compte ?', u, async () => {
+    await envoyer('/utilisateurs/' + u.id, 'PATCH', { actif: !u.actif })
+    if (erreur.value) return
+    fenetre.value.close()
+    charger()
+  })
+
 function reinitialiser() {
   const u = { ...form.value }
   confirmer('Réinitialiser le mot de passe ?', u, async () => {
@@ -118,16 +156,22 @@ function reinitialiser() {
     montrer({ crees: [j], rejets: [] })
   })
 }
+
 async function importer(e) {
   const fichier = e.target.files[0]
   e.target.value = ''
   if (!fichier) return
-  const j = await api('/import', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: await fichier.text() })
+  const j = await api('/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/csv' },
+    body: await fichier.text(),
+  })
   if (j) {
     montrer(j)
     charger()
   }
 }
+
 function telecharger() {
   const csv = 'email;mot_de_passe\n' + resultat.value.crees.map((c) => `${c.email};${c.motDePasse}`).join('\n')
   const a = document.createElement('a')
@@ -136,99 +180,176 @@ function telecharger() {
   a.click()
   URL.revokeObjectURL(a.href)
 }
+
 onMounted(charger)
 </script>
 
 <template>
   <AdminLayout :titre="titre">
     <main>
-      <section class="bloc">
-        <div class="tete">
-          <div><h2>{{ titre === 'Utilisateurs' ? 'Utilisateurs du campus' : titre }}</h2><p>{{ liste.length }} comptes affichés</p></div>
-          <button @click="ouvrirImport"><svg viewBox="0 0 24 24"><path :d="ic.importer" /></svg>Importer un CSV</button>
-          <button class="plein" @click="ouvrir()"><svg viewBox="0 0 24 24"><path :d="ic.plus" /></svg>Ajouter</button>
+      <section class="page-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
+        <div>
+          <h2>{{ titre === 'Utilisateurs' ? 'Gestion des utilisateurs' : titre }}</h2>
+          <p class="tabular">{{ liste.length }} compte(s) affiché(s)</p>
         </div>
+        <div class="page-banner-actions">
+          <button class="secondaire" @click="ouvrirImport">
+            <svg viewBox="0 0 24 24"><path :d="ic.importer" /></svg>
+            Importer un CSV
+          </button>
+          <button class="plein" @click="ouvrir()">
+            <svg viewBox="0 0 24 24"><path :d="ic.plus" /></svg>
+            Ajouter
+          </button>
+        </div>
+      </section>
+
+      <section class="bloc">
         <div class="filtres">
-          <span class="recherche"><svg viewBox="0 0 24 24"><path :d="ic.loupe" /></svg>
-            <input v-model="texte" type="search" placeholder="Rechercher un utilisateur…" aria-label="Rechercher" /></span>
+          <span class="recherche">
+            <svg viewBox="0 0 24 24"><path :d="ic.loupe" /></svg>
+            <input v-model="texte" type="search" placeholder="Rechercher un utilisateur…" aria-label="Rechercher" />
+          </span>
           <select v-if="titre === 'Utilisateurs'" v-model="role" aria-label="Rôle">
             <option value="">Tous les rôles</option>
             <option v-for="(n, v) in noms" :key="v" :value="v">{{ n }}</option>
           </select>
           <select v-model="statut" aria-label="Statut">
-            <option value="">Tous les statuts</option><option value="true">Actif</option><option value="false">Inactif</option>
+            <option value="">Tous les statuts</option>
+            <option value="true">Actif</option>
+            <option value="false">Inactif</option>
           </select>
         </div>
-        <p v-if="occupe" role="status">Traitement en cours…</p>
+
+        <p v-if="occupe" role="status" class="sous">Traitement en cours…</p>
         <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
+
         <div class="defile">
           <table>
-            <thead><tr><th>Nom</th><th>Rôle</th><th>Groupe</th><th>Statut</th><th>Actions</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Rôle</th>
+                <th>Groupe</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
             <tbody>
               <tr v-for="u in liste" :key="u.id">
-                <td><div class="personne"><span class="avatar">{{ initiales(u.nom) }}</span>
-                  <div><strong>{{ u.nom }}</strong><br /><small>{{ u.email }}</small></div></div></td>
-                <td>{{ noms[u.role] }}</td>
+                <td>
+                  <div class="personne">
+                    <span class="avatar" :class="tonAvatar(u.role)">{{ initiales(u.nom) }}</span>
+                    <div>
+                      <strong>{{ u.nom }}</strong><br />
+                      <small>{{ u.email }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="role-pill" :class="u.role">{{ noms[u.role] }}</span>
+                </td>
                 <td>{{ u.groupe ?? '—' }}</td>
-                <td><span class="etat" :class="{ non: !u.actif }">● {{ u.actif ? 'Actif' : 'Inactif' }}</span></td>
-                <td class="actions">
-                  <button @click="ouvrir(u, true)">Détails</button>
-                  <button v-if="u.role === 'etudiant'" @click="fiche.ouvrir(u)">Assiduité</button>
-                  <template v-if="u.id !== data.moi">
-                    <button :aria-label="'Modifier ' + u.nom" @click="ouvrir(u)"><svg viewBox="0 0 24 24"><path :d="ic.crayon" /></svg></button>
-                    <button @click="basculer(u)">{{ u.actif ? 'Désactiver' : 'Activer' }}</button>
-                  </template>
+                <td>
+                  <span class="etat" :class="{ non: !u.actif }">
+                    ● {{ u.actif ? 'Actif' : 'Inactif' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="actions">
+                    <button @click="ouvrir(u, true)">Détails</button>
+                    <button v-if="u.role === 'etudiant'" @click="fiche.ouvrir(u)">Assiduité</button>
+                    <template v-if="u.id !== data.moi">
+                      <button :aria-label="'Modifier ' + u.nom" @click="ouvrir(u)">
+                        <svg viewBox="0 0 24 24"><path :d="ic.crayon" /></svg>
+                      </button>
+                      <button @click="basculer(u)">{{ u.actif ? 'Désactiver' : 'Activer' }}</button>
+                    </template>
+                  </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p v-if="!occupe && !liste.length" class="vide" style="margin-top: 0.85rem">
+          Aucun utilisateur ne correspond à ces filtres.
+        </p>
       </section>
     </main>
 
     <dialog ref="fenetre">
       <button class="croix" aria-label="Fermer" @click="fenetre.close()">✕</button>
+
       <div v-if="modeImport" class="import">
         <h2>Importer des utilisateurs</h2>
-        <p>Colonnes attendues : <strong>nom, email, role, groupe</strong>. Le groupe (nom ou code) est obligatoire pour les étudiants seulement.</p>
-        <button @click="modele"><svg viewBox="0 0 24 24"><path :d="ic.importer" /></svg>Télécharger le modèle</button>
-        <label>Fichier CSV<input type="file" accept=".csv" :disabled="occupe" @change="importer" /></label>
-        <p v-if="occupe" role="status">Import en cours…</p>
+        <p style="margin: 0; font-size: 0.83rem; color: var(--muted); line-height: 1.5">
+          Colonnes attendues : <strong>nom, email, role, groupe</strong>. Le groupe (nom ou code) est obligatoire pour les étudiants seulement.
+        </p>
+        <button @click="modele">
+          <svg viewBox="0 0 24 24"><path :d="ic.importer" /></svg>
+          Télécharger le modèle
+        </button>
+        <label>
+          Fichier CSV
+          <input type="file" accept=".csv" :disabled="occupe" @change="importer" />
+        </label>
+        <p v-if="occupe" role="status" class="sous">Import en cours…</p>
         <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
       </div>
+
       <div v-if="demande">
         <h2>{{ demande.titre }}</h2>
-        <p>{{ demande.texte }}</p>
+        <p style="margin: 0 0 0.9rem; font-size: 0.86rem; color: var(--muted)">{{ demande.texte }}</p>
         <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
         <button class="plein" :disabled="occupe" @click="demande.action">Confirmer</button>
       </div>
+
       <div v-if="form && lecture">
         <h2>Fiche utilisateur</h2>
         <dl>
           <div><dt>Nom</dt><dd>{{ form.nom }}</dd></div>
-          <div><dt>Identifiant</dt><dd>{{ identifiant(form) }}</dd></div>
+          <div><dt>Identifiant</dt><dd class="tabular">{{ identifiant(form) }}</dd></div>
           <div><dt>Adresse e-mail</dt><dd>{{ form.email }}</dd></div>
           <div><dt>Rôle</dt><dd>{{ noms[form.role] }}</dd></div>
           <div><dt>Groupe</dt><dd>{{ form.groupe ?? '—' }}</dd></div>
-          <div><dt>Statut</dt><dd><span class="etat" :class="{ non: !form.actif }">● {{ form.actif ? 'Actif' : 'Inactif' }}</span></dd></div>
+          <div>
+            <dt>Statut</dt>
+            <dd>
+              <span class="etat" :class="{ non: !form.actif }">
+                ● {{ form.actif ? 'Actif' : 'Inactif' }}
+              </span>
+            </dd>
+          </div>
         </dl>
       </div>
+
       <form v-if="form && !lecture" @submit.prevent="enregistrer">
         <h2>{{ form.id ? 'Modifier l’utilisateur' : 'Ajouter un utilisateur' }}</h2>
         <label>Nom complet<input v-model="form.nom" required /></label>
         <label>Adresse e-mail<input v-model="form.email" type="email" required /></label>
-        <label>Rôle<select v-model="form.role">
-          <option v-for="(n, v) in noms" :key="v" :value="v">{{ n }}</option></select></label>
-        <label>Groupe (étudiants uniquement)<select v-model="form.groupe" :required="form.role === 'etudiant'" :disabled="form.role !== 'etudiant'">
-          <option v-for="g in data.groupes" :key="g">{{ g }}</option></select></label>
+        <label>
+          Rôle
+          <select v-model="form.role">
+            <option v-for="(n, v) in noms" :key="v" :value="v">{{ n }}</option>
+          </select>
+        </label>
+        <label>
+          Groupe (étudiants uniquement)
+          <select v-model="form.groupe" :required="form.role === 'etudiant'" :disabled="form.role !== 'etudiant'">
+            <option v-for="g in data.groupes" :key="g">{{ g }}</option>
+          </select>
+        </label>
         <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
         <div class="boutons">
           <button class="plein" :disabled="occupe">Enregistrer</button>
           <button v-if="form.id" type="button" @click="reinitialiser">Réinitialiser le mot de passe</button>
         </div>
       </form>
+
       <div v-if="resultat" class="resultat">
-        <h2>{{ resultat.crees.length === 1 && !resultat.rejets.length ? 'Mot de passe temporaire' : 'Résultat de l’import' }}</h2>
+        <h2>
+          {{ resultat.crees.length === 1 && !resultat.rejets.length ? 'Mot de passe temporaire' : 'Résultat de l’import' }}
+        </h2>
         <div class="bilan">
           <span class="etat">● {{ resultat.crees.length }} compte(s)</span>
           <span v-if="resultat.rejets.length" class="etat non">● {{ resultat.rejets.length }} rejet(s)</span>
@@ -236,19 +357,28 @@ onMounted(charger)
         <template v-if="resultat.crees.length">
           <p>Notez ces mots de passe maintenant : ils ne seront plus affichés.</p>
           <ul>
-            <li v-for="c in resultat.crees" :key="c.email"><span>{{ c.email }}</span><code>{{ c.motDePasse }}</code></li>
+            <li v-for="c in resultat.crees" :key="c.email">
+              <span>{{ c.email }}</span>
+              <code>{{ c.motDePasse }}</code>
+            </li>
           </ul>
         </template>
         <template v-if="resultat.rejets.length">
           <h3>Lignes rejetées</h3>
           <ul class="rejets">
-            <li v-for="r in resultat.rejets" :key="r.ligne"><strong>Ligne {{ r.ligne }}</strong><span>{{ r.motif }}</span></li>
+            <li v-for="r in resultat.rejets" :key="r.ligne">
+              <strong>Ligne {{ r.ligne }}</strong>
+              <span>{{ r.motif }}</span>
+            </li>
           </ul>
         </template>
         <button v-if="resultat.crees.length" class="plein" @click="telecharger">
-          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Télécharger (CSV)</button>
+          <svg viewBox="0 0 24 24"><path :d="i.telecharger" /></svg>
+          Télécharger (CSV)
+        </button>
       </div>
     </dialog>
+
     <Assiduite ref="fiche" />
   </AdminLayout>
 </template>

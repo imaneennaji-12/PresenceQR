@@ -1,6 +1,10 @@
 <script setup>
 import EnseignantLayout from './EnseignantLayout.vue'
 import { ref, computed, onMounted } from 'vue'
+import campusGroupes from '@/assets/admin/campus-groupes.jpg'
+import i from './icones.js'
+
+defineOptions({ name: 'BilanEnseignant' })
 
 const modules = ref([])
 const groupes = ref([])
@@ -42,52 +46,113 @@ async function afficher() {
 <template>
   <EnseignantLayout titre="Bilan d'assiduité">
     <main>
-
-    <form @submit.prevent="afficher">
-      <label>Module
-        <select v-model="module" required>
-          <option v-for="m in modules" :key="m.id_module" :value="m.id_module">{{ m.nom_module }}</option>
-        </select>
-      </label>
-      <label>Groupe
-        <select v-model="groupe" required>
-          <option v-for="g in groupes" :key="g.id_groupe" :value="g.id_groupe">{{ g.nom_groupe }}</option>
-        </select>
-      </label>
-      <button type="submit">Afficher</button>
-    </form>
-    <p v-if="erreur">{{ erreur }}</p>
-
-    <p v-if="bilan && !bilan.seances.length">Aucune séance terminée.</p>
-    <template v-else-if="bilan">
-      <h2>Taux de présence par séance</h2>
-      <div class="graphique bloc">
-        <div v-for="s in bilan.seances" :key="s.id" class="colonne">
-          <span>{{ s.taux }} %</span>
-          <div class="zone"><div class="remplissage" :style="{ height: s.taux + '%' }"></div></div>
-          <span>{{ s.nom }}</span>
+      <section class="ens-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
+        <div>
+          <h2>Bilan d’assiduité</h2>
+          <p>Analysez les taux de présence par séance et identifiez les étudiants sous le seuil.</p>
         </div>
-      </div>
+      </section>
 
-      <h2>Par étudiant</h2>
-      <div class="defile">
-<table>
-        <thead><tr><th>Nom</th><th>Séances</th><th>Présences</th><th>Taux</th></tr></thead>
-        <tbody>
-          <tr v-for="e in bilan.etudiants" :key="e.id">
-            <td>{{ e.nom }}</td><td>{{ e.total }}</td><td>{{ e.presences }}</td><td>{{ e.taux }} %</td>
-          </tr>
-        </tbody>
-      </table>
-</div>
+      <section class="bloc">
+        <form class="ens-form-ligne" @submit.prevent="afficher">
+          <label>
+            Module
+            <select v-model="module" required>
+              <option v-for="m in modules" :key="m.id_module" :value="m.id_module">{{ m.nom_module }}</option>
+            </select>
+          </label>
+          <label>
+            Groupe
+            <select v-model="groupe" required>
+              <option v-for="g in groupes" :key="g.id_groupe" :value="g.id_groupe">{{ g.nom_groupe }}</option>
+            </select>
+          </label>
+          <button type="submit">
+            <svg class="ico" viewBox="0 0 24 24"><path :d="i.bilan" /></svg>
+            Afficher
+          </button>
+        </form>
+      </section>
 
-      <h2>Sous le seuil</h2>
-      <label>Seuil (%) <input type="number" min="0" max="100" v-model.number="seuil"></label>
-      <ul>
-        <li v-for="e in sousSeuil" :key="e.id">{{ e.nom }} : {{ e.taux }} %</li>
-      </ul>
-      <p v-if="!sousSeuil.length">Aucun étudiant sous le seuil.</p>
-    </template>
+      <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
+
+      <p v-if="bilan && !bilan.seances.length" class="vide">Aucune séance terminée.</p>
+
+      <template v-else-if="bilan">
+        <section class="bloc">
+          <div class="tete">
+            <div>
+              <h2>Taux de présence par séance</h2>
+              <p class="sous">{{ bilan.seances.length }} séance(s) terminée(s)</p>
+            </div>
+          </div>
+
+          <div class="graphique">
+            <div v-for="s in bilan.seances" :key="s.id" class="colonne">
+              <span class="tabular">{{ s.taux }} %</span>
+              <div class="zone">
+                <div class="remplissage" :style="{ height: s.taux + '%' }"></div>
+              </div>
+              <span class="nom" :title="s.nom">{{ s.nom }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <div class="tete">
+            <div>
+              <h2>Par étudiant</h2>
+              <p class="sous">{{ bilan.etudiants.length }} étudiant(s) suivi(s)</p>
+            </div>
+          </div>
+
+          <div class="defile">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Séances</th>
+                  <th>Présences</th>
+                  <th>Taux</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="e in bilan.etudiants" :key="e.id">
+                  <td><strong>{{ e.nom }}</strong></td>
+                  <td class="tabular">{{ e.total }}</td>
+                  <td class="tabular">{{ e.presences }}</td>
+                  <td>
+                    <span class="etat" :class="e.taux < seuil ? 'absent' : 'present'">
+                      {{ e.taux }} %
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <div class="tete">
+            <div>
+              <h2>Étudiants sous le seuil</h2>
+              <p class="sous">Surveillance des absences répétées</p>
+            </div>
+            <label style="flex-direction: row; align-items: center; gap: 0.6rem; min-width: auto">
+              Seuil (%)
+              <input v-model.number="seuil" type="number" min="0" max="100" style="width: 5.5rem" />
+            </label>
+          </div>
+
+          <ul v-if="sousSeuil.length" class="seuil-liste">
+            <li v-for="e in sousSeuil" :key="e.id">
+              <span>{{ e.nom }}</span>
+              <strong>{{ e.taux }} %</strong>
+            </li>
+          </ul>
+          <p v-else class="succes">Aucun étudiant sous le seuil.</p>
+        </section>
+      </template>
     </main>
   </EnseignantLayout>
 </template>

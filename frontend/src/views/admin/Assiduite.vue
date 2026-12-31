@@ -1,6 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 
+defineOptions({ name: 'AssiduiteAdmin' })
+
 const etudiant = ref(null)
 const seances = ref([])
 const mois = ref(new Date())
@@ -12,10 +14,12 @@ const noms = { present: 'Présent', retard: 'En retard', absent: 'Absent' }
 
 const nb = (statut) => seances.value.filter((s) => s.statut === statut).length
 const taux = (liste) => Math.round((100 * liste.filter((s) => s.statut !== 'absent').length) / liste.length)
-const modules = computed(() => [...new Set(seances.value.map((s) => s.module))].map((nom) => {
-  const liste = seances.value.filter((s) => s.module === nom)
-  return { nom, total: liste.length, taux: taux(liste) }
-}))
+const modules = computed(() =>
+  [...new Set(seances.value.map((s) => s.module))].map((nom) => {
+    const liste = seances.value.filter((s) => s.module === nom)
+    return { nom, total: liste.length, taux: taux(liste) }
+  }),
+)
 const titreMois = computed(() => mois.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))
 const cases = computed(() => {
   const a = mois.value.getFullYear()
@@ -57,17 +61,29 @@ defineExpose({ ouvrir })
 <template>
   <dialog ref="fenetre" class="assiduite">
     <header>
-      <span class="avatar">{{ etudiant?.nom.split(' ').map((m) => m[0]).join('').slice(0, 2).toUpperCase() }}</span>
-      <div><h2>{{ etudiant?.nom }}</h2><p>{{ etudiant?.groupe }} · {{ etudiant?.email }}</p></div>
+      <span class="avatar">
+        {{ etudiant?.nom.split(' ').filter(Boolean).map((m) => m[0]).join('').slice(0, 2).toUpperCase() }}
+      </span>
+      <div>
+        <h2>{{ etudiant?.nom }}</h2>
+        <p>{{ etudiant?.groupe }} · {{ etudiant?.email }}</p>
+      </div>
       <button class="fermer" aria-label="Fermer" @click="fenetre.close()">✕</button>
     </header>
+
     <div class="corps">
-      <p v-if="chargement" role="status">Chargement…</p>
+      <p v-if="chargement" role="status" class="vide">Chargement…</p>
       <p v-else-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-      <p v-else-if="!seances.length">Aucune séance terminée pour cet étudiant.</p>
+      <p v-else-if="!seances.length" class="vide">Aucune séance terminée pour cet étudiant.</p>
+
       <template v-else>
         <div class="resume">
-          <div class="anneau" :style="{ '--taux': taux(seances) + '%' }"><div><strong>{{ taux(seances) }} %</strong><small>présence</small></div></div>
+          <div class="anneau" :style="{ '--taux': taux(seances) + '%' }">
+            <div>
+              <strong>{{ taux(seances) }} %</strong>
+              <small>présence</small>
+            </div>
+          </div>
           <ul>
             <li><i class="present"></i>À l’heure<strong>{{ nb('present') }}</strong></li>
             <li><i class="retard"></i>Retards<strong>{{ nb('retard') }}</strong></li>
@@ -79,7 +95,8 @@ defineExpose({ ouvrir })
         <section>
           <h3>Par module</h3>
           <div v-for="m in modules" :key="m.nom" class="par-module">
-            <span>{{ m.nom }} <small>{{ m.total }} séances</small></span><strong>{{ m.taux }} %</strong>
+            <span>{{ m.nom }} <small>· {{ m.total }} séance(s)</small></span>
+            <strong>{{ m.taux }} %</strong>
             <div class="jauge"><div :style="{ width: m.taux + '%' }"></div></div>
           </div>
         </section>
@@ -94,16 +111,29 @@ defineExpose({ ouvrir })
             <b v-for="(n, k) in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="k">{{ n }}</b>
             <template v-for="(c, k) in cases" :key="k">
               <span v-if="!c"></span>
-              <button v-else :class="[c.etat, { choisi: c.date === jour }]" :disabled="!c.etat"
-                :aria-label="`${c.date} : ${c.etat ? noms[c.etat] : 'aucune séance'}`" @click="jour = c.date">{{ c.numero }}</button>
+              <button
+                v-else
+                :class="[c.etat, { choisi: c.date === jour }]"
+                :disabled="!c.etat"
+                :aria-label="`${c.date} : ${c.etat ? noms[c.etat] : 'aucune séance'}`"
+                @click="jour = c.date"
+              >
+                {{ c.numero }}
+              </button>
             </template>
           </div>
           <div class="pied">
-            <span><i class="present"></i>Présent</span><span><i class="retard"></i>Retard</span><span><i class="absent"></i>Absent</span>
+            <span><i class="present"></i>Présent</span>
+            <span><i class="retard"></i>Retard</span>
+            <span><i class="absent"></i>Absent</span>
           </div>
-          <p v-if="!duJour.length">Cliquez sur un jour coloré pour voir ses séances.</p>
+          <p v-if="!duJour.length" class="sous" style="margin-top: 0.7rem; font-size: 0.76rem; color: var(--muted); text-align: center">
+            Cliquez sur un jour coloré pour voir ses séances.
+          </p>
           <div v-for="s in duJour" :key="s.id" class="seance-jour">
-            <i :class="s.statut"></i><span>{{ s.heure }} · {{ s.module }}</span><strong>{{ noms[s.statut] }}</strong>
+            <i :class="s.statut"></i>
+            <span>{{ s.heure }} · {{ s.module }}</span>
+            <strong>{{ noms[s.statut] }}</strong>
           </div>
         </section>
       </template>

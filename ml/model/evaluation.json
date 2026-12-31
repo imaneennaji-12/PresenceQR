@@ -1,0 +1,147 @@
+{
+  "resultats": {
+    "A test, reference": {
+      "vp": 299,
+      "fp": 252,
+      "fn": 141,
+      "vn": 703,
+      "precision": 0.543,
+      "rappel": 0.68,
+      "f1": 0.603,
+      "exactitude": 0.718
+    },
+    "A test, logistique": {
+      "vp": 293,
+      "fp": 241,
+      "fn": 147,
+      "vn": 714,
+      "precision": 0.549,
+      "rappel": 0.666,
+      "f1": 0.602,
+      "exactitude": 0.722,
+      "pr_auc": 0.669
+    },
+    "B, reference": {
+      "vp": 1413,
+      "fp": 2235,
+      "fn": 1249,
+      "vn": 4553,
+      "precision": 0.387,
+      "rappel": 0.531,
+      "f1": 0.448,
+      "exactitude": 0.631
+    },
+    "B, logistique": {
+      "vp": 1043,
+      "fp": 1335,
+      "fn": 1619,
+      "vn": 5453,
+      "precision": 0.439,
+      "rappel": 0.392,
+      "f1": 0.414,
+      "exactitude": 0.687,
+      "pr_auc": 0.436
+    }
+  },
+  "erreurs": [
+    {
+      "id_etudiant": 103,
+      "id_session": 126,
+      "taux_recent": 0,
+      "taux_global": 0,
+      "absences_consecutives": 29,
+      "creneau_matin": 0,
+      "creneau_soir": 0,
+      "absent": 0,
+      "risque": 0.995
+    },
+    {
+      "id_etudiant": 145,
+      "id_session": 217,
+      "taux_recent": 0,
+      "taux_global": 0,
+      "absences_consecutives": 24,
+      "creneau_matin": 0,
+      "creneau_soir": 1,
+      "absent": 0,
+      "risque": 0.992
+    },
+    {
+      "id_etudiant": 187,
+      "id_session": 281,
+      "taux_recent": 0,
+      "taux_global": 0.125,
+      "absences_consecutives": 16,
+      "creneau_matin": 1,
+      "creneau_soir": 0,
+      "absent": 0,
+      "risque": 0.965
+    },
+    {
+      "id_etudiant": 140,
+      "id_session": 157,
+      "taux_recent": 0,
+      "taux_global": 0,
+      "absences_consecutives": 12,
+      "creneau_matin": 0,
+      "creneau_soir": 0,
+      "absent": 0,
+      "risque": 0.938
+    },
+    {
+      "id_etudiant": 187,
+      "id_session": 254,
+      "taux_recent": 0,
+      "taux_global": 0.077,
+      "absences_consecutives": 9,
+      "creneau_matin": 1,
+      "creneau_soir": 0,
+      "absent": 0,
+      "risque": 0.916
+    }
+  ],
+  "seuils": [
+    {
+      "seuil": 0.15,
+      "absences_reperees": 391,
+      "absences_manquees": 49,
+      "fausses_alertes": 565
+    },
+    {
+      "seuil": 0.25,
+      "absences_reperees": 293,
+      "absences_manquees": 147,
+      "fausses_alertes": 241
+    },
+    {
+      "seuil": 0.35,
+      "absences_reperees": 229,
+      "absences_manquees": 211,
+      "fausses_alertes": 119
+    },
+    {
+      "seuil": 0.5,
+      "absences_reperees": 168,
+      "absences_manquees": 272,
+      "fausses_alertes": 50
+    }
+  ],
+  "variabilite": {
+    "precision": {
+      "moyenne": 0.58,
+      "ecart_type": 0.124
+    },
+    "rappel": {
+      "moyenne": 0.562,
+      "ecart_type": 0.084
+    },
+    "f1": {
+      "moyenne": 0.563,
+      "ecart_type": 0.074
+    },
+    "pr_auc": {
+      "moyenne": 0.614,
+      "ecart_type": 0.095
+    }
+  }
+}

@@ -2,12 +2,15 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logoEnsa from '@/assets/logo_ensa.png'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import { useLangue } from '@/composables/langue'
 import i from './icones.js'
 import { lirePreferences } from './preferences.js'
 import './admin.css'
 
 defineProps({ titre: { type: String, required: true } })
 const router = useRouter()
+const { langue } = useLangue()
 const seances = ref([])
 const campus = ref('')
 const lues = ref(lireLues())
@@ -80,11 +83,11 @@ const menuCampus = [
   ['params', 'Paramètres'],
 ]
 
-const aujourdhui = new Date().toLocaleDateString('fr-FR', {
+const aujourdhui = computed(() => new Date().toLocaleDateString(langue.value === 'fr' ? 'fr-FR' : 'en-GB', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
-})
+}))
 const initiales = computed(() =>
   (nom.value ?? '')
     .split(' ')
@@ -112,7 +115,7 @@ async function deconnexion() {
 </script>
 
 <template>
-  <div class="admin">
+  <div class="admin" :lang="langue">
     <div v-if="menuOuvert" class="voile" @click="menuOuvert = false"></div>
 
     <aside id="navigation" :class="{ ouvert: menuOuvert }">
@@ -199,6 +202,8 @@ async function deconnexion() {
         <div class="header-logo-chip">
           <img :src="logoEnsa" alt="ENSA Safi — Université Cadi Ayyad" />
         </div>
+
+        <LanguageSwitch />
 
         <span class="date">
           <svg viewBox="0 0 24 24"><path :d="i.calendrier" /></svg>

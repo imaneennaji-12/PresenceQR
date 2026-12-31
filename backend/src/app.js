@@ -1,4 +1,3 @@
-cat > (backend / src / app.js) << "EOF";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -50,4 +49,3 @@ app.use((err, req, res, next) => {
 });
 
 export default app;
-EOF;

@@ -1,8 +1,11 @@
 <script setup>
+import { useLangue } from '@/composables/langue.js'
 import { computed, onMounted, ref } from 'vue'
 import AdminLayout from './AdminLayout.vue'
 import campusGroupes from '@/assets/admin/campus-groupes.jpg'
 import i from './icones.js'
+
+const { tr } = useLangue()
 
 defineOptions({ name: 'GroupesAdmin' })
 
@@ -74,13 +77,13 @@ onMounted(charger)
     <main>
       <section class="page-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
         <div>
-          <h2>Groupes du campus</h2>
+          <h2>{{ tr('Groupes du campus') }}</h2>
           <p class="tabular">{{ liste.length }} groupe(s) actif(s)</p>
         </div>
         <div class="page-banner-actions">
           <button class="plein" @click="ouvrir('form')">
             <svg viewBox="0 0 24 24"><path :d="i.plus" /></svg>
-            Ajouter un groupe
+            {{ tr('Ajouter un groupe') }}
           </button>
         </div>
       </section>
@@ -89,11 +92,11 @@ onMounted(charger)
         <div class="filtres">
           <span class="recherche">
             <svg viewBox="0 0 24 24"><path :d="i.loupe" /></svg>
-            <input v-model="texte" type="search" placeholder="Rechercher un groupe ou un code…" aria-label="Rechercher" />
+            <input v-model="texte" type="search" :placeholder="tr('Rechercher un groupe ou un code…')" :aria-label="tr('Rechercher')" />
           </span>
         </div>
 
-        <p v-if="erreur && !mode" class="alerte" role="alert">{{ erreur }}</p>
+        <p v-if="erreur && !mode" class="alerte" role="alert">{{ tr(erreur) }}</p>
 
         <div v-if="liste.length" class="catalogue">
           <div v-for="(g, k) in liste" :key="g.id" class="module" :class="accents[k % accents.length]">
@@ -102,30 +105,30 @@ onMounted(charger)
               {{ g.code }}
             </span>
             <h3>{{ g.nom }}</h3>
-            <strong class="tabular">{{ membres(g).length }} membre(s)</strong>
+            <strong class="tabular">{{ membres(g).length }} {{ tr('membre(s)') }}</strong>
             <div class="actions">
-              <button @click="ouvrir('details', g)">Détails</button>
-              <button :aria-label="'Modifier ' + g.nom" @click="ouvrir('form', g)">
+              <button @click="ouvrir('details', g)">{{ tr('Détails') }}</button>
+              <button :aria-label="tr('Modifier') + ' ' + g.nom" @click="ouvrir('form', g)">
                 <svg viewBox="0 0 24 24"><path :d="i.crayon" /></svg>
               </button>
             </div>
           </div>
         </div>
-        <p v-else class="vide">Aucun groupe pour le moment.</p>
+        <p v-else class="vide">{{ tr('Aucun groupe pour le moment.') }}</p>
       </section>
     </main>
 
     <dialog ref="fenetre" @close="mode = ''">
-      <button class="croix" aria-label="Fermer" @click="fenetre.close()">✕</button>
+      <button class="croix" :aria-label="tr('Fermer')" @click="fenetre.close()">✕</button>
 
       <div v-if="mode === 'details'">
         <h2>{{ form.nom }}</h2>
         <dl>
-          <div><dt>Code</dt><dd class="tabular">{{ form.code }}</dd></div>
-          <div><dt>Présence</dt><dd class="tabular">{{ presence(form) }}</dd></div>
+          <div><dt>{{ tr('Code') }}</dt><dd class="tabular">{{ form.code }}</dd></div>
+          <div><dt>{{ tr('Présence') }}</dt><dd class="tabular">{{ tr(presence(form)) }}</dd></div>
         </dl>
         <h3 style="margin: 1rem 0 0.6rem; font-size: 0.84rem; color: var(--charcoal)">
-          Membres du groupe ({{ membres(form).length }})
+          {{ tr('Membres du groupe') }} ({{ membres(form).length }})
         </h3>
         <div style="display: flex; flex-direction: column; gap: 0.5rem">
           <div v-for="e in membres(form)" :key="e.id" class="personne">
@@ -136,19 +139,19 @@ onMounted(charger)
             </div>
           </div>
         </div>
-        <p v-if="!membres(form).length" class="vide">Aucun membre.</p>
+        <p v-if="!membres(form).length" class="vide">{{ tr('Aucun membre.') }}</p>
       </div>
 
       <form v-else-if="mode === 'form'" @submit.prevent="enregistrer">
-        <h2>{{ form.id ? 'Modifier le groupe' : 'Ajouter un groupe' }}</h2>
-        <label>Nom<input v-model="form.nom" maxlength="100" required /></label>
-        <label>Code automatique<input :value="form.code ?? 'Généré à l’enregistrement'" readonly /></label>
+        <h2>{{ tr(form.id ? 'Modifier le groupe' : 'Ajouter un groupe') }}</h2>
+        <label>{{ tr('Nom') }}<input v-model="form.nom" maxlength="100" required /></label>
+        <label>{{ tr('Code automatique') }}<input :value="form.code ?? tr('Généré à l’enregistrement')" readonly /></label>
         <div class="membres">
           <div class="entete">
-            <strong>Membres</strong>
-            <span class="tabular">{{ form.membres.length }} sélectionné(s)</span>
+            <strong>{{ tr('Membres') }}</strong>
+            <span class="tabular">{{ form.membres.length }} {{ tr('sélectionné(s)') }}</span>
           </div>
-          <p>Cocher un étudiant le déplace dans ce groupe.</p>
+          <p>{{ tr('Cocher un étudiant le déplace dans ce groupe.') }}</p>
           <div class="liste">
             <label v-for="e in data.etudiants" :key="e.id" class="ligne">
               <input
@@ -163,11 +166,11 @@ onMounted(charger)
               <span class="nom">{{ e.nom }}</span>
               <span v-if="e.groupe_id !== form.id" class="etiquette">{{ nomGroupe(e.groupe_id) }}</span>
             </label>
-            <p v-if="!data.etudiants.length" class="vide">Aucun étudiant.</p>
+            <p v-if="!data.etudiants.length" class="vide">{{ tr('Aucun étudiant.') }}</p>
           </div>
         </div>
-        <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-        <button class="plein" :disabled="occupe">Enregistrer</button>
+        <p v-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
+        <button class="plein" :disabled="occupe">{{ tr('Enregistrer') }}</button>
       </form>
     </dialog>
   </AdminLayout>

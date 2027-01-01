@@ -6,6 +6,9 @@ import campusModules from '@/assets/admin/campus-modules.jpg'
 import campusGroupes from '@/assets/admin/campus-groupes.jpg'
 import i from './icones.js'
 import './admin.css'
+import { useLangue } from '@/composables/langue.js'
+
+const { tr } = useLangue()
 
 const d = ref(null)
 const erreur = ref('')
@@ -98,25 +101,25 @@ onMounted(async () => {
 <template>
   <AdminLayout titre="Tableau de bord">
     <main>
-      <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
+      <p v-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
 
       <template v-if="d">
         <!-- Bannière Héro avec vraie photo ENSA Safi -->
         <section class="banniere" :style="{ backgroundImage: `url(${campusHero})` }">
           <div class="banniere-corps">
             <span class="puce">Université Cadi Ayyad · ENSA Safi</span>
-            <h1>Bonjour, {{ d.nom.split(' ')[0] }} !</h1>
+            <h1>{{ tr('Bonjour') }}, {{ d.nom.split(' ')[0] }} !</h1>
             <span class="banniere-barre"></span>
             <p>
-              Pilotez l’assiduité du campus et gérez vos équipes pédagogiques en toute sérénité.
+              {{ tr('Pilotez l’assiduité du campus et gérez vos équipes pédagogiques en toute sérénité.') }}
             </p>
             <div class="banniere-actions">
               <button class="plein" @click="$router.push('/admin/utilisateurs')">
-                Gérer les utilisateurs
+                {{ tr('Gérer les utilisateurs') }}
                 <svg viewBox="0 0 24 24"><path :d="i.fleche" /></svg>
               </button>
               <button class="btn-verre" @click="$router.push('/admin/rapports')">
-                Voir les rapports
+                {{ tr('Voir les rapports') }}
               </button>
             </div>
           </div>
@@ -139,7 +142,7 @@ onMounted(async () => {
             </svg>
             <div class="kpi-corps">
               <strong>{{ tauxNum === null ? '—' : `${tauxNum} %` }}</strong>
-              <span class="kpi-label">Présence globale</span>
+              <span class="kpi-label">{{ tr('Présence globale') }}</span>
             </div>
           </article>
 
@@ -149,7 +152,7 @@ onMounted(async () => {
             </span>
             <div class="kpi-corps">
               <strong>{{ valeur }}</strong>
-              <span class="kpi-label">{{ texte }}</span>
+              <span class="kpi-label">{{ tr(texte) }}</span>
             </div>
           </article>
         </section>
@@ -159,10 +162,10 @@ onMounted(async () => {
           <section class="bloc">
             <div class="bloc-tete">
               <div>
-                <h2>Évolution des présences</h2>
-                <p class="sous">Taux de présence journalier du campus</p>
+                <h2>{{ tr('Évolution des présences') }}</h2>
+                <p class="sous">{{ tr('Taux de présence journalier du campus') }}</p>
               </div>
-              <span class="chip">28 derniers jours</span>
+              <span class="chip">{{ tr('28 derniers jours') }}</span>
             </div>
 
             <div v-if="points.length" class="graphe-wrap">
@@ -175,7 +178,7 @@ onMounted(async () => {
                 class="graphe"
                 viewBox="0 0 600 184"
                 role="img"
-                aria-label="Taux de présence par jour"
+                :aria-label="tr('Taux de présence par jour')"
                 @mouseleave="pointSurvole = null"
               >
                 <defs>
@@ -221,14 +224,14 @@ onMounted(async () => {
                 </g>
               </svg>
             </div>
-            <p v-else class="vide">Aucune séance enregistrée sur cette période.</p>
+            <p v-else class="vide">{{ tr('Aucune séance enregistrée sur cette période.') }}</p>
           </section>
 
           <section class="bloc">
             <div class="bloc-tete">
               <div>
-                <h2>Répartition des utilisateurs</h2>
-                <p class="sous">{{ total }} comptes actifs sur le campus</p>
+                <h2>{{ tr('Répartition des utilisateurs') }}</h2>
+                <p class="sous">{{ total }} {{ tr('comptes actifs sur le campus') }}</p>
               </div>
             </div>
 
@@ -252,14 +255,14 @@ onMounted(async () => {
                 </svg>
                 <div class="donut-centre">
                   <strong>{{ total }}</strong>
-                  <small>Total</small>
+                  <small>{{ tr('Total') }}</small>
                 </div>
               </div>
 
               <div class="legende-liste">
                 <span v-for="[r, texte, c] in roles" :key="r" class="legende-item">
                   <i :style="{ background: c }"></i>
-                  {{ texte }}
+                  {{ tr(texte) }}
                   <strong>{{ nb(r) }}</strong>
                 </span>
               </div>
@@ -272,19 +275,19 @@ onMounted(async () => {
           <section class="bloc">
             <div class="bloc-tete">
               <div>
-                <h2>Activité des séances</h2>
-                <p class="sous">Dernières séances enregistrées</p>
+                <h2>{{ tr('Activité des séances') }}</h2>
+                <p class="sous">{{ tr('Dernières séances enregistrées') }}</p>
               </div>
-              <button class="btn" @click="$router.push('/admin/rapports')">Tout voir</button>
+              <button class="btn" @click="$router.push('/admin/rapports')">{{ tr('Tout voir') }}</button>
             </div>
 
             <div v-if="d.seances.length" class="defile">
               <table>
                 <thead>
                   <tr>
-                    <th>Séance</th>
-                    <th>Date</th>
-                    <th>Statut</th>
+                    <th>{{ tr('Séance') }}</th>
+                    <th>{{ tr('Date') }}</th>
+                    <th>{{ tr('Statut') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -295,21 +298,21 @@ onMounted(async () => {
                     </td>
                     <td>
                       <span class="badge-statut" :class="s.statut">
-                        {{ libellesStatut[s.statut] ?? s.statut }}
+                        {{ tr(libellesStatut[s.statut] ?? s.statut) }}
                       </span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p v-else class="vide">Aucune séance pour le moment.</p>
+            <p v-else class="vide">{{ tr('Aucune séance pour le moment.') }}</p>
           </section>
 
           <section class="bloc">
             <div class="bloc-tete">
               <div>
-                <h2>Campus &amp; Accès rapides</h2>
-                <p class="sous">Ressources et raccourcis d’administration</p>
+                <h2>{{ tr('Campus & Accès rapides') }}</h2>
+                <p class="sous">{{ tr('Ressources et raccourcis d’administration') }}</p>
               </div>
             </div>
 
@@ -319,8 +322,8 @@ onMounted(async () => {
                 :style="{ backgroundImage: `url(${campusModules})` }"
                 @click="$router.push('/admin/modules')"
               >
-                <strong>Modules</strong>
-                <small>{{ d.modules }} actifs</small>
+                <strong>{{ tr('Modules') }}</strong>
+                <small>{{ d.modules }} {{ tr('actifs') }}</small>
               </button>
 
               <button
@@ -328,18 +331,18 @@ onMounted(async () => {
                 :style="{ backgroundImage: `url(${campusGroupes})` }"
                 @click="$router.push('/admin/groupes')"
               >
-                <strong>Groupes</strong>
-                <small>{{ d.groupes }} actifs</small>
+                <strong>{{ tr('Groupes') }}</strong>
+                <small>{{ d.groupes }} {{ tr('actifs') }}</small>
               </button>
 
               <button class="acces-tuile" @click="$router.push('/admin/rapports')">
                 <svg viewBox="0 0 24 24"><path :d="i.rapports" /></svg>
-                <span>Rapports CSV</span>
+                <span>{{ tr('Rapports CSV') }}</span>
               </button>
 
               <button class="acces-tuile" @click="$router.push('/admin/parametres')">
                 <svg viewBox="0 0 24 24"><path :d="i.params" /></svg>
-                <span>Paramètres</span>
+                <span>{{ tr('Paramètres') }}</span>
               </button>
             </div>
           </section>

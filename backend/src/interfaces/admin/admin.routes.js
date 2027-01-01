@@ -19,6 +19,8 @@ import { ecrireCampus, lireCampus } from './controllers/campus.controller.js'
 
 import { assiduite } from './controllers/assiduite.controller.js'
 
+import { journal } from './controllers/audit.controller.js'
+
 const router = Router()
 router.use(exigerConnexion, exigerRole('administrateur'))
 // demande sans corps : objet vide au lieu d'une erreur 500
@@ -42,6 +44,7 @@ router.get('/groupes', g.lister)
 router.post('/groupes', g.enregistrer)
 router.put('/groupes/:id', g.enregistrer)
 router.get('/rapports', rapports)
+router.get('/journal', journal)
 router.get('/profil', profil)
 router.patch('/profil',
   rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true }), modifierProfil)

@@ -54,6 +54,7 @@ onUnmounted(() => clearInterval(minuterie))
 
 const nom = ref('')
 const liens = {
+  'Journal d’audit': '/admin/journal',
   Paramètres: '/admin/parametres',
   Rapports: '/admin/rapports',
   Groupes: '/admin/groupes',
@@ -80,6 +81,7 @@ const menuCampus = [
   ['modules', 'Modules'],
   ['groupes', 'Groupes'],
   ['rapports', 'Rapports'],
+  ['livre', 'Journal d’audit'],
   ['params', 'Paramètres'],
 ]
 

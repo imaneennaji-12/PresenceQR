@@ -1,8 +1,5 @@
 <script setup>
-import { useLangue } from '@/composables/langue.js'
 import { computed, ref } from 'vue'
-
-const { tr, locale } = useLangue()
 
 defineOptions({ name: 'AssiduiteAdmin' })
 
@@ -23,7 +20,7 @@ const modules = computed(() =>
     return { nom, total: liste.length, taux: taux(liste) }
   }),
 )
-const titreMois = computed(() => mois.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }))
+const titreMois = computed(() => mois.value.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))
 const cases = computed(() => {
   const a = mois.value.getFullYear()
   const m = mois.value.getMonth()
@@ -71,34 +68,34 @@ defineExpose({ ouvrir })
         <h2>{{ etudiant?.nom }}</h2>
         <p>{{ etudiant?.groupe }} · {{ etudiant?.email }}</p>
       </div>
-      <button class="fermer" :aria-label="tr('Fermer')" @click="fenetre.close()">✕</button>
+      <button class="fermer" aria-label="Fermer" @click="fenetre.close()">✕</button>
     </header>
 
     <div class="corps">
-      <p v-if="chargement" role="status" class="vide">{{ tr('Chargement…') }}</p>
-      <p v-else-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
-      <p v-else-if="!seances.length" class="vide">{{ tr('Aucune séance terminée pour cet étudiant.') }}</p>
+      <p v-if="chargement" role="status" class="vide">Chargement…</p>
+      <p v-else-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
+      <p v-else-if="!seances.length" class="vide">Aucune séance terminée pour cet étudiant.</p>
 
       <template v-else>
         <div class="resume">
           <div class="anneau" :style="{ '--taux': taux(seances) + '%' }">
             <div>
               <strong>{{ taux(seances) }} %</strong>
-              <small>{{ tr('présence') }}</small>
+              <small>présence</small>
             </div>
           </div>
           <ul>
-            <li><i class="present"></i>{{ tr('À l’heure') }}<strong>{{ nb('present') }}</strong></li>
-            <li><i class="retard"></i>{{ tr('Retards') }}<strong>{{ nb('retard') }}</strong></li>
-            <li><i class="absent"></i>{{ tr('Absences') }}<strong>{{ nb('absent') }}</strong></li>
-            <li>{{ tr('Séances') }}<strong>{{ seances.length }}</strong></li>
+            <li><i class="present"></i>À l’heure<strong>{{ nb('present') }}</strong></li>
+            <li><i class="retard"></i>Retards<strong>{{ nb('retard') }}</strong></li>
+            <li><i class="absent"></i>Absences<strong>{{ nb('absent') }}</strong></li>
+            <li>Séances<strong>{{ seances.length }}</strong></li>
           </ul>
         </div>
 
         <section>
-          <h3>{{ tr('Par module') }}</h3>
+          <h3>Par module</h3>
           <div v-for="m in modules" :key="m.nom" class="par-module">
-            <span>{{ m.nom }} <small>· {{ m.total }} {{ tr('séance(s)') }}</small></span>
+            <span>{{ m.nom }} <small>· {{ m.total }} séance(s)</small></span>
             <strong>{{ m.taux }} %</strong>
             <div class="jauge"><div :style="{ width: m.taux + '%' }"></div></div>
           </div>
@@ -107,18 +104,18 @@ defineExpose({ ouvrir })
         <section>
           <div class="mois">
             <h3>{{ titreMois }}</h3>
-            <button :aria-label="tr('Mois précédent')" @click="changer(-1)">‹</button>
-            <button :aria-label="tr('Mois suivant')" @click="changer(1)">›</button>
+            <button aria-label="Mois précédent" @click="changer(-1)">‹</button>
+            <button aria-label="Mois suivant" @click="changer(1)">›</button>
           </div>
           <div class="calendrier">
-            <b v-for="(n, k) in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="k">{{ tr(n) }}</b>
+            <b v-for="(n, k) in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="k">{{ n }}</b>
             <template v-for="(c, k) in cases" :key="k">
               <span v-if="!c"></span>
               <button
                 v-else
                 :class="[c.etat, { choisi: c.date === jour }]"
                 :disabled="!c.etat"
-                :aria-label="`${c.date} : ${tr(c.etat ? noms[c.etat] : 'aucune séance')}`"
+                :aria-label="`${c.date} : ${c.etat ? noms[c.etat] : 'aucune séance'}`"
                 @click="jour = c.date"
               >
                 {{ c.numero }}
@@ -126,9 +123,9 @@ defineExpose({ ouvrir })
             </template>
           </div>
           <div class="pied">
-            <span><i class="present"></i>{{ tr('Présent') }}</span>
-            <span><i class="retard"></i>{{ tr('Retard') }}</span>
-            <span><i class="absent"></i>{{ tr('Absent') }}</span>
+            <span><i class="present"></i>Présent</span>
+            <span><i class="retard"></i>Retard</span>
+            <span><i class="absent"></i>Absent</span>
           </div>
           <p v-if="!duJour.length" class="sous" style="margin-top: 0.7rem; font-size: 0.76rem; color: var(--muted); text-align: center">
             Cliquez sur un jour coloré pour voir ses séances.

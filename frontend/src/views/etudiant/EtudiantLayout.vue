@@ -2,15 +2,12 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logoEnsa from '@/assets/etudiant/logo-ensa.png'
-import LanguageSwitch from '@/components/LanguageSwitch.vue'
-import { useLangue } from '@/composables/langue'
 import i from './icones.js'
 import './etudiant.css'
 
 defineProps({ titre: { type: String, required: true } })
 
 const router = useRouter()
-const { langue } = useLangue()
 const profil = ref(null)
 const seancesOuvertes = ref([])
 const lues = ref(lireLues())
@@ -67,11 +64,11 @@ const initiales = computed(() =>
     .slice(0, 2)
     .toUpperCase(),
 )
-const aujourdhui = computed(() => new Date().toLocaleDateString(langue.value === 'fr' ? 'fr-FR' : 'en-GB', {
+const aujourdhui = new Date().toLocaleDateString('fr-FR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
-}))
+})
 
 function aller(texte) {
   menuOuvert.value = false
@@ -109,7 +106,7 @@ async function deconnexion() {
 </script>
 
 <template>
-  <div class="etudiant" :lang="langue">
+  <div class="etudiant">
     <div v-if="menuOuvert" class="etu-backdrop" @click="menuOuvert = false"></div>
 
     <aside id="navigation" :class="{ ouvert: menuOuvert }">
@@ -201,8 +198,6 @@ async function deconnexion() {
           <small>ENSA Safi / Espace étudiant</small>
           <strong>{{ titre }}</strong>
         </div>
-
-        <LanguageSwitch />
 
         <span class="etu-date-pill">
           <svg class="ico" style="width: 0.95rem; height: 0.95rem" viewBox="0 0 24 24">

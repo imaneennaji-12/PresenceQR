@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { accueils } from '@/router'
 import campus from '@/assets/ensa.png'
 import logoEnsa from '@/assets/logo_ensa.png'
-import { useLangue } from '@/composables/langue'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,7 +19,13 @@ const champs = reactive({ email: '', mdp: '' })
 const fenetre = ref(null)
 const annee = new Date().getFullYear()
 
-const { langues, langue, changerLangue } = useLangue()
+const langues = ['fr', 'en']
+const sauvee = localStorage.getItem('langue')
+const langue = ref(langues.includes(sauvee) ? sauvee : 'fr')
+function changerLangue(l) {
+  langue.value = l
+  localStorage.setItem('langue', l)
+}
 const cles = [
   'uni',
   'bienvenue',

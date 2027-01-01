@@ -5,12 +5,9 @@ import logoEnsa from '@/assets/logo_ensa.png'
 import i from './icones.js'
 import { lirePreferences } from './preferences.js'
 import './admin.css'
-import LanguageSwitch from '@/components/LanguageSwitch.vue'
-import { useLangue } from '@/composables/langue.js'
 
 defineProps({ titre: { type: String, required: true } })
 const router = useRouter()
-const { tr, locale } = useLangue()
 const seances = ref([])
 const campus = ref('')
 const lues = ref(lireLues())
@@ -83,9 +80,11 @@ const menuCampus = [
   ['params', 'Paramètres'],
 ]
 
-const aujourdhui = computed(() =>
-  new Date().toLocaleDateString(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }),
-)
+const aujourdhui = new Date().toLocaleDateString('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+})
 const initiales = computed(() =>
   (nom.value ?? '')
     .split(' ')
@@ -119,7 +118,7 @@ async function deconnexion() {
     <aside id="navigation" :class="{ ouvert: menuOuvert }">
       <div class="titre-nav">
         <strong>Navigation</strong>
-        <button :aria-label="tr('Fermer le menu')" @click="menuOuvert = false">✕</button>
+        <button aria-label="Fermer le menu" @click="menuOuvert = false">✕</button>
       </div>
 
       <button class="logo" @click="aller('Tableau de bord')">
@@ -133,35 +132,35 @@ async function deconnexion() {
       </button>
 
       <div class="espace">
-        <small>{{ tr('Espace administrateur') }}</small>
+        <small>Espace administrateur</small>
         <strong>{{ campus || 'ENSA Safi' }}</strong>
       </div>
 
-      <nav :aria-label="tr('Navigation principale')">
-        <span class="nav-label">{{ tr('Pilotage') }}</span>
+      <nav aria-label="Navigation principale">
+        <span class="nav-label">Pilotage</span>
         <button
           v-for="[icone, texte] in menuPrincipal"
           :key="texte"
           :class="{ actif: texte === titre }"
           :disabled="!liens[texte]"
-          :title="liens[texte] ? '' : tr('Bientôt disponible')"
+          :title="liens[texte] ? '' : 'Bientôt disponible'"
           @click="aller(texte)"
         >
           <svg viewBox="0 0 24 24"><path :d="i[icone]" /></svg>
-          <span>{{ tr(texte) }}</span>
+          <span>{{ texte }}</span>
         </button>
 
-        <span class="nav-label" style="margin-top: 0.7rem">{{ tr('Académique & suivi') }}</span>
+        <span class="nav-label" style="margin-top: 0.7rem">Académique &amp; suivi</span>
         <button
           v-for="[icone, texte] in menuCampus"
           :key="texte"
           :class="{ actif: texte === titre }"
           :disabled="!liens[texte]"
-          :title="liens[texte] ? '' : tr('Bientôt disponible')"
+          :title="liens[texte] ? '' : 'Bientôt disponible'"
           @click="aller(texte)"
         >
           <svg viewBox="0 0 24 24"><path :d="i[icone]" /></svg>
-          <span>{{ tr(texte) }}</span>
+          <span>{{ texte }}</span>
         </button>
       </nav>
 
@@ -169,13 +168,13 @@ async function deconnexion() {
         <div class="moi">
           <span class="avatar">{{ initiales || 'AD' }}</span>
           <div class="moi-meta">
-            <strong>{{ nom || tr('Administrateur') }}</strong>
-            <small>{{ tr('Administrateur') }}</small>
+            <strong>{{ nom || 'Administrateur' }}</strong>
+            <small>Administrateur</small>
           </div>
         </div>
         <button class="sortie" @click="deconnexion">
           <svg viewBox="0 0 24 24"><path :d="i.sortie" /></svg>
-          {{ tr('Déconnexion') }}
+          Déconnexion
         </button>
       </div>
     </aside>
@@ -184,7 +183,7 @@ async function deconnexion() {
       <header>
         <button
           class="burger"
-          :aria-label="tr('Ouvrir le menu')"
+          aria-label="Ouvrir le menu"
           aria-controls="navigation"
           :aria-expanded="menuOuvert"
           @click="menuOuvert = true"
@@ -194,14 +193,12 @@ async function deconnexion() {
 
         <div class="header-titre">
           <small>{{ campus || 'ENSA Safi' }} / Administration</small>
-          <strong>{{ tr(titre) }}</strong>
+          <strong>{{ titre }}</strong>
         </div>
 
         <div class="header-logo-chip">
           <img :src="logoEnsa" alt="ENSA Safi — Université Cadi Ayyad" />
         </div>
-
-        <LanguageSwitch />
 
         <span class="date">
           <svg viewBox="0 0 24 24"><path :d="i.calendrier" /></svg>
@@ -210,7 +207,7 @@ async function deconnexion() {
 
         <button
           class="cloche"
-          :aria-label="`Notifications (${nonLues.length})`"
+          :aria-label="`Notifications, ${nonLues.length} non lue(s)`"
           @click="fenetre.showModal()"
         >
           <svg viewBox="0 0 24 24"><path :d="i.cloche" /></svg>
@@ -224,26 +221,26 @@ async function deconnexion() {
 
       <footer class="admin-footer">
         <span>© {{ annee }} <strong>{{ campus || 'ENSA Safi' }}</strong> — Université Cadi Ayyad</span>
-        <span>{{ tr('Plateforme') }} <strong>PrésenceQR</strong> · {{ tr('Espace administrateur') }}</span>
+        <span>Plateforme <strong>PrésenceQR</strong> · Espace administrateur</span>
       </footer>
 
       <dialog ref="fenetre">
-        <button class="croix" :aria-label="tr('Fermer')" @click="fenetre.close()">✕</button>
+        <button class="croix" aria-label="Fermer" @click="fenetre.close()">✕</button>
         <h2>Notifications</h2>
         <p class="sous" style="margin: 0 0 0.75rem; font-size: 0.8rem; color: var(--muted)">
-          {{ nonLues.length }} {{ tr('notification(s) non lue(s)') }}
+          {{ nonLues.length }} notification(s) non lue(s)
         </p>
         <button v-if="nonLues.length" class="secondaire" @click="marquer(seances.map((s) => s.id))">
-          {{ tr('Tout marquer comme lu') }}
+          Tout marquer comme lu
         </button>
         <div v-for="s in seances" :key="s.id" class="notif" :class="{ lue: lues.includes(s.id) }">
           <div>
-            <strong>{{ tr(s.en_cours ? 'Une séance est en cours' : 'Séance terminée') }}</strong>
-            <small>{{ s.module }} · {{ s.groupe }}{{ s.en_cours ? '' : ` · ${s.presents} ${tr('présent(s)')}` }}</small>
+            <strong>{{ s.en_cours ? 'Une séance est en cours' : 'Séance terminée' }}</strong>
+            <small>{{ s.module }} · {{ s.groupe }}{{ s.en_cours ? '' : ` · ${s.presents} présent(s)` }}</small>
           </div>
-          <button v-if="!lues.includes(s.id)" @click="marquer([s.id])">{{ tr('Marquer comme lue') }}</button>
+          <button v-if="!lues.includes(s.id)" @click="marquer([s.id])">Marquer comme lue</button>
         </div>
-        <p v-if="!seances.length" class="vide" style="margin-top: 0.75rem">{{ tr('Aucune notification.') }}</p>
+        <p v-if="!seances.length" class="vide" style="margin-top: 0.75rem">Aucune notification.</p>
       </dialog>
     </div>
   </div>

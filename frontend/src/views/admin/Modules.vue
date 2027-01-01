@@ -1,8 +1,11 @@
 <script setup>
+import { useLangue } from '@/composables/langue.js'
 import { computed, onMounted, ref } from 'vue'
 import AdminLayout from './AdminLayout.vue'
 import campusModules from '@/assets/admin/campus-modules.jpg'
 import i from './icones.js'
+
+const { tr } = useLangue()
 
 defineOptions({ name: 'ModulesAdmin' })
 
@@ -78,13 +81,13 @@ onMounted(charger)
     <main>
       <section class="page-banner" :style="{ backgroundImage: `url(${campusModules})` }">
         <div>
-          <h2>Catalogue des modules</h2>
+          <h2>{{ tr('Catalogue des modules') }}</h2>
           <p class="tabular">{{ liste.length }} module(s) actif(s)</p>
         </div>
         <div class="page-banner-actions">
           <button class="plein" @click="ouvrir('form')">
             <svg viewBox="0 0 24 24"><path :d="i.plus" /></svg>
-            Ajouter un module
+            {{ tr('Ajouter un module') }}
           </button>
         </div>
       </section>
@@ -93,11 +96,11 @@ onMounted(charger)
         <div class="filtres">
           <span class="recherche">
             <svg viewBox="0 0 24 24"><path :d="i.loupe" /></svg>
-            <input v-model="texte" type="search" placeholder="Rechercher un module ou un code…" aria-label="Rechercher" />
+            <input v-model="texte" type="search" :placeholder="tr('Rechercher un module ou un code…')" :aria-label="tr('Rechercher')" />
           </span>
         </div>
 
-        <p v-if="erreur && !mode" class="alerte" role="alert">{{ erreur }}</p>
+        <p v-if="erreur && !mode" class="alerte" role="alert">{{ tr(erreur) }}</p>
 
         <div v-if="liste.length" class="catalogue">
           <div v-for="(m, k) in liste" :key="m.id" class="module" :class="accents[k % accents.length]">
@@ -106,57 +109,57 @@ onMounted(charger)
               {{ m.code }}
             </span>
             <h3>{{ m.intitule }}</h3>
-            <strong>{{ enseignant(m) }}</strong>
+            <strong>{{ tr(enseignant(m)) }}</strong>
             <div class="actions">
-              <button @click="ouvrir('details', m)">Détails</button>
-              <button :aria-label="'Modifier ' + m.intitule" @click="ouvrir('form', m)">
+              <button @click="ouvrir('details', m)">{{ tr('Détails') }}</button>
+              <button :aria-label="tr('Modifier') + ' ' + m.intitule" @click="ouvrir('form', m)">
                 <svg viewBox="0 0 24 24"><path :d="i.crayon" /></svg>
               </button>
-              <button :aria-label="'Désactiver ' + m.intitule" @click="ouvrir('supprimer', m)">
+              <button :aria-label="tr('Désactiver') + ' ' + m.intitule" @click="ouvrir('supprimer', m)">
                 <svg viewBox="0 0 24 24"><path :d="i.desactiver" /></svg>
               </button>
             </div>
           </div>
         </div>
-        <p v-else class="vide">Aucun module pour le moment.</p>
+        <p v-else class="vide">{{ tr('Aucun module pour le moment.') }}</p>
       </section>
     </main>
 
     <dialog ref="fenetre" @close="mode = ''">
-      <button class="croix" aria-label="Fermer" @click="fenetre.close()">✕</button>
+      <button class="croix" :aria-label="tr('Fermer')" @click="fenetre.close()">✕</button>
 
       <div v-if="mode === 'details'">
         <h2>{{ form.intitule }}</h2>
         <dl>
-          <div><dt>Code</dt><dd class="tabular">{{ form.code }}</dd></div>
-          <div><dt>Enseignant</dt><dd>{{ enseignant(form) }}</dd></div>
-          <div><dt>Groupes (séances)</dt><dd>{{ groupes(form) }}</dd></div>
-          <div><dt>Présence</dt><dd class="tabular">{{ presence(form) }}</dd></div>
+          <div><dt>{{ tr('Code') }}</dt><dd class="tabular">{{ form.code }}</dd></div>
+          <div><dt>{{ tr('Enseignant') }}</dt><dd>{{ tr(enseignant(form)) }}</dd></div>
+          <div><dt>{{ tr('Groupes (séances)') }}</dt><dd>{{ tr(groupes(form)) }}</dd></div>
+          <div><dt>{{ tr('Présence') }}</dt><dd class="tabular">{{ tr(presence(form)) }}</dd></div>
         </dl>
       </div>
 
       <div v-else-if="mode === 'supprimer'">
-        <h2>Désactiver le module ?</h2>
+        <h2>{{ tr('Désactiver le module ?') }}</h2>
         <p style="margin: 0 0 1rem; font-size: 0.85rem; color: var(--muted); line-height: 1.5">
-          Le module « {{ form.intitule }} » sera retiré du catalogue. Son historique est conservé.
+          {{ tr('Le module') }} « {{ form.intitule }} » {{ tr('sera retiré du catalogue. Son historique est conservé.') }}
         </p>
-        <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-        <button class="danger" :disabled="occupe" @click="valider">Confirmer la désactivation</button>
+        <p v-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
+        <button class="danger" :disabled="occupe" @click="valider">{{ tr('Confirmer la désactivation') }}</button>
       </div>
 
       <form v-else-if="mode === 'form'" @submit.prevent="valider">
-        <h2>{{ form.id ? 'Modifier le module' : 'Ajouter un module' }}</h2>
-        <label>Nom<input v-model="form.intitule" maxlength="150" required /></label>
-        <label>Code automatique<input :value="form.code ?? 'Généré à l’enregistrement'" readonly /></label>
+        <h2>{{ tr(form.id ? 'Modifier le module' : 'Ajouter un module') }}</h2>
+        <label>{{ tr('Nom') }}<input v-model="form.intitule" maxlength="150" required /></label>
+        <label>{{ tr('Code automatique') }}<input :value="form.code ?? tr('Généré à l’enregistrement')" readonly /></label>
         <label>
-          Enseignant
+          {{ tr('Enseignant') }}
           <select v-model="form.enseignant_id">
-            <option value="">Non attribué</option>
+            <option value="">{{ tr('Non attribué') }}</option>
             <option v-for="e in data.enseignants" :key="e.id" :value="e.id">{{ e.nom }}</option>
           </select>
         </label>
-        <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
-        <button class="plein" :disabled="occupe">Enregistrer</button>
+        <p v-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
+        <button class="plein" :disabled="occupe">{{ tr('Enregistrer') }}</button>
       </form>
     </dialog>
   </AdminLayout>

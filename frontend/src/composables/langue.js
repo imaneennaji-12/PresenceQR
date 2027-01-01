@@ -1,15 +1,34 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import anglais from './anglais-admin.js'
 
 const langues = ['fr', 'en']
-const langue = ref(langues.includes(localStorage.getItem('langue')) ? localStorage.getItem('langue') : 'fr')
+const lire = () => {
+  try {
+    const code = localStorage.getItem('langue')
+    return langues.includes(code) ? code : 'fr'
+  } catch {
+    return 'fr'
+  }
+}
+const langue = ref(lire())
 
 export function useLangue() {
+  langue.value = lire()
+
   function changerLangue(code) {
     if (!langues.includes(code)) return
     langue.value = code
-    localStorage.setItem('langue', code)
     document.documentElement.lang = code
+    try {
+      localStorage.setItem('langue', code)
+    } catch {
+      // stockage indisponible
+    }
   }
 
-  return { langue, langues, changerLangue }
+  // Le français sert de clé : un texte sans traduction reste en français.
+  const tr = (texte) => (langue.value === 'en' ? (anglais[texte] ?? texte) : texte)
+  const locale = computed(() => (langue.value === 'en' ? 'en-GB' : 'fr-FR'))
+
+  return { langue, langues, changerLangue, tr, locale }
 }

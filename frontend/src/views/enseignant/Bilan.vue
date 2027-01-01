@@ -1,8 +1,11 @@
 <script setup>
+import { useLangue } from '@/composables/langue'
 import EnseignantLayout from './EnseignantLayout.vue'
 import { ref, computed, onMounted } from 'vue'
 import campusGroupes from '@/assets/admin/campus-groupes.jpg'
 import i from './icones.js'
+
+const { tr, locale } = useLangue()
 
 defineOptions({ name: 'BilanEnseignant' })
 
@@ -28,7 +31,7 @@ onMounted(async () => {
     modules.value = data.modules
     groupes.value = data.groupes
   } catch {
-    erreur.value = 'Impossible de charger les modules et les groupes.'
+    erreur.value = tr(`Impossible de charger les modules et les groupes.`)
   }
 })
 
@@ -38,52 +41,52 @@ async function afficher() {
     erreur.value = ''
   } catch {
     bilan.value = null
-    erreur.value = 'Impossible de charger le bilan.'
+    erreur.value = tr(`Impossible de charger le bilan.`)
   }
 }
 </script>
 
 <template>
-  <EnseignantLayout titre="Bilan d'assiduité">
+  <EnseignantLayout :titre="tr(`Bilan d'assiduité`)">
     <main>
       <section class="ens-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
         <div>
-          <h2>Bilan d’assiduité</h2>
-          <p>Analysez les taux de présence par séance et identifiez les étudiants sous le seuil.</p>
+          <h2>{{ tr(`Bilan d’assiduité`) }}</h2>
+          <p>{{ tr(`Analysez les taux de présence par séance et identifiez les étudiants sous le seuil.`) }}</p>
         </div>
       </section>
 
       <section class="bloc">
         <form class="ens-form-ligne" @submit.prevent="afficher">
           <label>
-            Module
+            {{ tr(`Module`) }}
             <select v-model="module" required>
               <option v-for="m in modules" :key="m.id_module" :value="m.id_module">{{ m.nom_module }}</option>
             </select>
           </label>
           <label>
-            Groupe
+            {{ tr(`Groupe`) }}
             <select v-model="groupe" required>
               <option v-for="g in groupes" :key="g.id_groupe" :value="g.id_groupe">{{ g.nom_groupe }}</option>
             </select>
           </label>
           <button type="submit">
             <svg class="ico" viewBox="0 0 24 24"><path :d="i.bilan" /></svg>
-            Afficher
+            {{ tr(`Afficher`) }}
           </button>
         </form>
       </section>
 
       <p v-if="erreur" class="alerte" role="alert">{{ erreur }}</p>
 
-      <p v-if="bilan && !bilan.seances.length" class="vide">Aucune séance terminée.</p>
+      <p v-if="bilan && !bilan.seances.length" class="vide">{{ tr(`Aucune séance terminée.`) }}</p>
 
       <template v-else-if="bilan">
         <section class="bloc">
           <div class="tete">
             <div>
-              <h2>Taux de présence par séance</h2>
-              <p class="sous">{{ bilan.seances.length }} séance(s) terminée(s)</p>
+              <h2>{{ tr(`Taux de présence par séance`) }}</h2>
+              <p class="sous">{{ bilan.seances.length }} {{ tr(`séance(s) terminée(s)`) }}</p>
             </div>
           </div>
 
@@ -101,8 +104,8 @@ async function afficher() {
         <section class="bloc">
           <div class="tete">
             <div>
-              <h2>Par étudiant</h2>
-              <p class="sous">{{ bilan.etudiants.length }} étudiant(s) suivi(s)</p>
+              <h2>{{ tr(`Par étudiant`) }}</h2>
+              <p class="sous">{{ bilan.etudiants.length }} {{ tr(`étudiant(s) suivi(s)`) }}</p>
             </div>
           </div>
 
@@ -110,10 +113,10 @@ async function afficher() {
             <table>
               <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Séances</th>
-                  <th>Présences</th>
-                  <th>Taux</th>
+                  <th>{{ tr(`Nom`) }}</th>
+                  <th>{{ tr(`Séances`) }}</th>
+                  <th>{{ tr(`Présences`) }}</th>
+                  <th>{{ tr(`Taux`) }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -135,11 +138,11 @@ async function afficher() {
         <section class="bloc">
           <div class="tete">
             <div>
-              <h2>Étudiants sous le seuil</h2>
-              <p class="sous">Surveillance des absences répétées</p>
+              <h2>{{ tr(`Étudiants sous le seuil`) }}</h2>
+              <p class="sous">{{ tr(`Surveillance des absences répétées`) }}</p>
             </div>
             <label style="flex-direction: row; align-items: center; gap: 0.6rem; min-width: auto">
-              Seuil (%)
+              {{ tr(`Seuil (%)`) }}
               <input v-model.number="seuil" type="number" min="0" max="100" style="width: 5.5rem" />
             </label>
           </div>
@@ -150,7 +153,7 @@ async function afficher() {
               <strong>{{ e.taux }} %</strong>
             </li>
           </ul>
-          <p v-else class="succes">Aucun étudiant sous le seuil.</p>
+          <p v-else class="succes">{{ tr(`Aucun étudiant sous le seuil.`) }}</p>
         </section>
       </template>
     </main>

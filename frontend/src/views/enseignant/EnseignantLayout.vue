@@ -9,7 +9,7 @@ import './enseignant.css'
 
 defineProps({ titre: { type: String, default: 'Mes séances' } })
 const router = useRouter()
-const { langue } = useLangue()
+const { langue, tr } = useLangue()
 const menuOuvert = ref(false)
 const annee = new Date().getFullYear()
 const aujourdhui = computed(() => new Date().toLocaleDateString(langue.value === 'fr' ? 'fr-FR' : 'en-GB', {
@@ -44,7 +44,7 @@ async function deconnexion() {
 
     <aside id="navigation-enseignant" :class="{ ouvert: menuOuvert }">
       <div class="ens-titre-nav">
-        <strong>Navigation</strong>
+        <strong>{{ tr(`Navigation`) }}</strong>
         <button aria-label="Fermer le menu" @click="menuOuvert = false">✕</button>
       </div>
 
@@ -59,12 +59,12 @@ async function deconnexion() {
       </router-link>
 
       <div class="ens-espace">
-        <small>Espace enseignant</small>
+        <small>{{ tr(`Espace enseignant`) }}</small>
         <strong>ENSA Safi</strong>
       </div>
 
       <nav aria-label="Menu enseignant">
-        <span class="ens-nav-label">Gestion des cours</span>
+        <span class="ens-nav-label">{{ tr(`Gestion des cours`) }}</span>
         <router-link
           v-for="item in navigation"
           :key="item.to"
@@ -72,7 +72,7 @@ async function deconnexion() {
           @click="menuOuvert = false"
         >
           <svg class="ico" viewBox="0 0 24 24"><path :d="i[item.icone]" /></svg>
-          <span>{{ item.label }}</span>
+          <span>{{ tr(item.label) }}</span>
         </router-link>
       </nav>
 
@@ -80,13 +80,13 @@ async function deconnexion() {
         <div class="ens-moi">
           <span class="ens-avatar">PR</span>
           <div class="ens-moi-meta">
-            <strong>Professeur</strong>
+            <strong>{{ tr(`Professeur`) }}</strong>
             <small>ENSA Safi</small>
           </div>
         </div>
         <button class="ens-sortie" @click="deconnexion">
           <svg class="ico" viewBox="0 0 24 24"><path :d="i.sortie" /></svg>
-          Déconnexion
+          {{ tr(`Déconnexion`) }}
         </button>
       </div>
     </aside>
@@ -119,7 +119,7 @@ async function deconnexion() {
           {{ aujourdhui }}
         </span>
 
-        <span class="ens-avatar" title="Professeur">PR</span>
+        <span class="ens-avatar" :title="tr(`Professeur`)">PR</span>
       </header>
 
       <slot />

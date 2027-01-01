@@ -4,6 +4,8 @@ import pool from "../config/database.js";
 import { exigerConnexion } from "../middlewares/auth.middleware.js";
 import { exigerRole } from "../middlewares/role.middleware.js";
 
+import { predictSession } from "../../../ml/src/predict.js";
+
 const router = Router();
 const DUREE_QR = 30_000;
 // À adapter aux valeurs exactes acceptées par la colonne "statut"
@@ -259,6 +261,35 @@ router.delete("/:id/presences/:idEtudiant", async (req, res) => {
     client.query("DELETE FROM presences WHERE id_session = $1 AND id_etudiant = $2 RETURNING *",
       [req.params.id, idEtudiant])
   );
+});
+
+// Alertes d'assiduité (IA) : enseignant propriétaire seulement, score jamais enregistré
+router.get("/:id/alertes", async (req, res) => {
+  const { rows: [cible] } = await pool.query(
+    "SELECT id_groupe, date_heure_debut FROM seances WHERE id_session = $1 AND id_enseignant = $2",
+    [req.params.id, req.idEnseignant]
+  );
+  if (!cible) return res.status(404).json({ message: "Séance introuvable" });
+  const sessions = await pool.query(
+    "SELECT id_session, id_groupe, statut, date_heure_debut FROM seances WHERE id_groupe = $1",
+    [cible.id_groupe]
+  );
+  const presences = await pool.query(
+    `SELECT p.id_session, p.id_etudiant FROM presences p
+     JOIN seances s ON s.id_session = p.id_session WHERE s.id_groupe = $1`,
+    [cible.id_groupe]
+  );
+  const etudiants = await pool.query(
+    "SELECT id_utilisateur, nom FROM utilisateurs WHERE id_groupe = $1 AND role = 'etudiant' AND est_actif",
+    [cible.id_groupe]
+  );
+  const noms = new Map(etudiants.rows.map((e) => [e.id_utilisateur, e.nom]));
+  const r = predictSession({ sessions: sessions.rows, presences: presences.rows,
+    etudiants: [...noms.keys()], cible });
+  res.json({ disponible: r.disponible, etudiants: r.etudiants
+    .filter((e) => e.a_surveiller)
+    .sort((a, b) => b.risque - a.risque)
+    .map((e) => ({ id: e.id_etudiant, nom: noms.get(e.id_etudiant), explication: e.explication })) });
 });
 
 // Justifications d'une séance du professeur connecté

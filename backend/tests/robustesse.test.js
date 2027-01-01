@@ -17,28 +17,43 @@ describe("Entrées anormales", () => {
   });
 
   it("refuse un corps de plus de 10 Ko", async () => {
-    await login().send({ email: "a@b.c", motDePasse: "a".repeat(20000) }).expect(413);
+    await login()
+      .send({ email: "a@b.c", motDePasse: "a".repeat(20000) })
+      .expect(413);
   });
 
   it("résiste à une injection SQL dans le mot de passe", async () => {
-    await login().send({ email: "a@b.c", motDePasse: "' OR 1=1; DROP TABLE utilisateurs; --" }).expect(401);
-    expect((await pool.query("SELECT count(*) FROM utilisateurs")).rows).toHaveLength(1);
+    await login()
+      .send({
+        email: "a@b.c",
+        motDePasse: "' OR 1=1; DROP TABLE utilisateurs; --",
+      })
+      .expect(401);
+    expect(
+      (await pool.query("SELECT count(*) FROM utilisateurs")).rows,
+    ).toHaveLength(1);
   });
 
   it("n'autorise pas un autre site à lire les réponses (CORS)", async () => {
-    const res = await request(app).get("/api/health").set("Origin", "http://pirate.example");
-    expect(res.headers["access-control-allow-origin"]).not.toBe("http://pirate.example");
+    const res = await request(app)
+      .get("/api/health")
+      .set("Origin", "http://pirate.example");
+    expect(res.headers["access-control-allow-origin"]).not.toBe(
+      "http://pirate.example",
+    );
     expect(res.headers["access-control-allow-origin"]).not.toBe("*");
   });
 });
 
 describe("Problèmes connus, à corriger", () => {
-  it.fails("une erreur ne doit pas montrer le code interne du serveur", async () => {
-    const res = await login().set("Content-Type", "application/json").send("{pas du json");
+  it("une erreur ne doit pas montrer le code interne du serveur", async () => {
+    const res = await login()
+      .set("Content-Type", "application/json")
+      .send("{pas du json");
     expect(res.text).not.toMatch(/node_modules|at \S+ \(/);
   });
 
-  it.fails("le serveur ne doit pas annoncer qu'il utilise Express", async () => {
+  it("le serveur ne doit pas annoncer qu'il utilise Express", async () => {
     const res = await request(app).get("/api/health");
     expect(res.headers["x-powered-by"]).toBeUndefined();
   });

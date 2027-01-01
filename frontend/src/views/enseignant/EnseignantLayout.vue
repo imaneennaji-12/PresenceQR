@@ -1,19 +1,22 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logoEnsa from '@/assets/logo_ensa.png'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import { useLangue } from '@/composables/langue'
 import i from './icones.js'
 import './enseignant.css'
 
 defineProps({ titre: { type: String, default: 'Mes séances' } })
 const router = useRouter()
+const { langue } = useLangue()
 const menuOuvert = ref(false)
 const annee = new Date().getFullYear()
-const aujourdhui = new Date().toLocaleDateString('fr-FR', {
+const aujourdhui = computed(() => new Date().toLocaleDateString(langue.value === 'fr' ? 'fr-FR' : 'en-GB', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
-})
+}))
 
 const navigation = [
   { to: '/prof', label: 'Mes séances', icone: 'calendrier' },
@@ -36,7 +39,7 @@ async function deconnexion() {
 </script>
 
 <template>
-  <div class="enseignant">
+  <div class="enseignant" :lang="langue">
     <div v-if="menuOuvert" class="ens-voile" @click="menuOuvert = false"></div>
 
     <aside id="navigation-enseignant" :class="{ ouvert: menuOuvert }">
@@ -108,6 +111,8 @@ async function deconnexion() {
         <div class="ens-logo-chip">
           <img :src="logoEnsa" alt="ENSA Safi — Université Cadi Ayyad" />
         </div>
+
+        <LanguageSwitch />
 
         <span class="ens-date">
           <svg class="ico" viewBox="0 0 24 24"><path :d="i.calendrier" /></svg>

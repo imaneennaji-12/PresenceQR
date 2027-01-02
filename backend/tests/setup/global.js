@@ -5,7 +5,12 @@ import pg from "pg";
 dotenv.config({ quiet: true });
 
 // Attention : cette base est effacée et recréée à chaque npm test
+// Base réservée exclusivement aux tests
 const TEST_DB = "presenceqr_test";
+
+if (TEST_DB !== "presenceqr_test") {
+  throw new Error(`Sécurité : suppression de la base "${TEST_DB}" interdite.`);
+}
 
 const config = (database) => ({
   host: process.env.DB_HOST,

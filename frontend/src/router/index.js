@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-const Accueil = () => import('@/views/auth/Accueil.vue')
 export const accueils = {
   administrateur: '/admin',
   enseignant: '/prof',

@@ -1,7 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { autoTable } from 'jspdf-autotable'
 
-const ROUILLE = [160, 77, 29]
 const BLEU = [23, 49, 79]
 const GRIS = [91, 107, 128]
 const CREME = [247, 246, 242]
@@ -12,7 +11,13 @@ const STATUTS = {
 }
 const arabe = /[\u0600-\u06FF]/
 
-const jour = (d) => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const jour = (d) =>
+  new Date(d).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 const heure = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
 // s : la séance ; data : réponse de /presences ; police : fichier Amiri en base64
@@ -26,10 +31,6 @@ export function creerFeuille(s, data, police, logos = {}) {
     doc.setFontSize(taille)
     doc.setTextColor(...couleur)
     doc.text(String(texte), x, y, options)
-  }
-  const bloc = (x, y, l, h, couleur) => {
-    doc.setFillColor(...couleur)
-    doc.roundedRect(x, y, l, h, 3, 3, 'F')
   }
 
   // En-tête sobre : logo et nom de l'école
@@ -87,9 +88,18 @@ export function creerFeuille(s, data, police, logos = {}) {
     theme: 'plain',
     head: [['N°', 'Nom', 'Statut', 'Heure de présence']],
     body: data.etudiants.map((e, i) => [
-      i + 1, e.nom, STATUTS[e.statut ?? 'absent'].texte, e.heure ? heure(e.heure) : '-',
+      i + 1,
+      e.nom,
+      STATUTS[e.statut ?? 'absent'].texte,
+      e.heure ? heure(e.heure) : '-',
     ]),
-    styles: { fontSize: 10, cellPadding: 3.5, textColor: BLEU, lineColor: [230, 226, 218], lineWidth: { bottom: 0.2 } },
+    styles: {
+      fontSize: 10,
+      cellPadding: 3.5,
+      textColor: BLEU,
+      lineColor: [230, 226, 218],
+      lineWidth: { bottom: 0.2 },
+    },
     headStyles: { fillColor: BLEU, textColor: 255, fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [251, 250, 247] },
     columnStyles: { 0: { cellWidth: 14 }, 2: { cellWidth: 36 }, 3: { cellWidth: 42 } },
@@ -124,7 +134,11 @@ export function creerFeuille(s, data, police, logos = {}) {
 
 // Lit les logos déposés dans src/assets/logos/ (logo-ensa.png)
 export async function lireLogos() {
-  const fichiers = import.meta.glob('@/assets/logos/*.png', { eager: true, query: '?url', import: 'default' })
+  const fichiers = import.meta.glob('@/assets/logos/*.png', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  })
   const logos = {}
   for (const [chemin, url] of Object.entries(fichiers)) {
     const blob = await (await fetch(url)).blob()

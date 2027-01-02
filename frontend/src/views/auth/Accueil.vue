@@ -1,4 +1,7 @@
 <script setup>
+defineOptions({
+  name: 'AccueilPage',
+})
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 

@@ -1,4 +1,7 @@
 <script setup>
+defineOptions({
+  name: 'LoginPage',
+})
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { accueils } from '@/router'

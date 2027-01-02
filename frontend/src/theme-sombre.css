@@ -12,6 +12,10 @@ html.sombre .enseignant, html.sombre .etudiant, html.sombre .admin {
   --bad: #ff8f8f; --bad-soft: #3a1c1c; --bad-border: #6b3333; --warn: #f0a774; --warn-soft: #3a2a1f; --warn-border: #6a4630;
 }
 
+html.sombre .mdp-prof { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
+html.sombre .mdp-prof input { border: 1px solid #403a35; }
+html.sombre .mdp-erreur { color: hsl(0 75% 70%); }
+html.sombre .mdp-succes { color: #f1ece7; }
 html.sombre .language-switch { border: 1px solid #403a35; background: rgba(42, 38, 35, 1); }
 html.sombre .language-switch button { color: #c3bab2; }
 html.sombre .language-switch button:hover { color: #f1ece7; }
@@ -88,10 +92,9 @@ html.sombre .auth-carte p { color: #c3bab2; }
 html.sombre .auth-carte input { border: 1px solid #403a35; background: rgba(34, 31, 29, 1); }
 html.sombre .auth-carte p.auth-erreur { color: hsl(349 75% 70%); }
 html.sombre .auth-carte a { color: hsl(266 75% 70%); }
-html.sombre .mdp-prof { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
-html.sombre .mdp-prof input { border: 1px solid #403a35; }
-html.sombre .mdp-erreur { color: hsl(0 75% 70%); }
-html.sombre .mdp-succes { color: #f1ece7; }
+html.sombre .profil-identite img { background: rgba(34, 31, 29, 1); }
+html.sombre .profil-carte { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
+html.sombre .profil-carte dl div { border-top: 1px solid #403a35; }
 html.sombre .enseignant button:hover:not(:disabled),
 html.sombre .enseignant .bouton:hover { color: #f1ece7; }
 html.sombre .enseignant .ens-logo-txt strong { color: #f1ece7; }

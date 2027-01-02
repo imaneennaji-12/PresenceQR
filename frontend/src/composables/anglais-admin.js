@@ -1,4 +1,12 @@
 export default {
+  'Changer le mot de passe': 'Change password',
+  'Mot de passe actuel': 'Current password',
+  'Nouveau mot de passe': 'New password',
+  'Confirmer': 'Confirm',
+  'Enregistrer': 'Save',
+  'Les deux mots de passe sont différents.': 'The two passwords do not match.',
+  'Échec du changement.': 'Change failed.',
+  'Mot de passe modifié.': 'Password changed.',
   'Salles et signalements': 'Rooms and reports',
   "Tableau de bord": "Dashboard",
   "Utilisateurs": "Users",

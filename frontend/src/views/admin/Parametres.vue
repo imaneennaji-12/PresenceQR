@@ -87,7 +87,7 @@ onMounted(async () => {
             </label>
             <p v-if="erreur" class="alerte" role="alert">{{ tr(erreur) }}</p>
             <button class="plein" :disabled="occupe">{{ tr('Enregistrer') }}</button>
-            <RouterLink class="lien-securite" to="/mot-de-passe?retour=/admin/parametres">
+            <RouterLink class="lien-securite" to="/admin/mot-de-passe">
               {{ tr('Changer mon mot de passe') }}
             </RouterLink>
           </form>

@@ -165,7 +165,7 @@ onMounted(async () => {
               </div>
             </div>
 
-            <RouterLink class="lien-bouton" to="/mot-de-passe?retour=/etudiant/profil">
+            <RouterLink class="lien-bouton" to="/etudiant/mot-de-passe">
               <svg class="ico" viewBox="0 0 24 24"><path :d="i.cadenas" /></svg>
               Modifier mon mot de passe
             </RouterLink>

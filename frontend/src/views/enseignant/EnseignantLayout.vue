@@ -26,7 +26,7 @@ const navigation = [
   { to: '/prof/justifications', label: 'Justifications', icone: 'fichier' },
   { to: '/prof/salles', label: 'Salles libres', icone: 'calendrier' },
   { to: '/prof/signalement', label: 'Signaler un problème', icone: 'fichier' },
-  { to: '/prof/mot-de-passe', label: 'Changer le mot de passe', icone: 'cle' },
+  { to: '/prof/profil', label: 'Mon profil', icone: 'cle' },
 ]
 
 const fermerAvecEchap = (e) => {

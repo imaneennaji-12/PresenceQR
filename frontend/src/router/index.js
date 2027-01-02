@@ -114,6 +114,7 @@ const router = createRouter({
     },
     { path: '/etudiant/mot-de-passe', component: () => import('@/views/etudiant/MotDePasseEtudiant.vue'), meta: { connecte: true, role: 'etudiant' } },
     { path: '/admin/mot-de-passe', component: () => import('@/views/admin/MotDePasseAdmin.vue'), meta: { connecte: true, role: 'administrateur' } },
+    { path: '/prof/profil', component: () => import('@/views/enseignant/ProfilProfesseur.vue'), meta: { connecte: true, role: 'enseignant' } },
     { path: '/prof/mot-de-passe', component: () => import('@/views/enseignant/MotDePasseProf.vue'), meta: { connecte: true, role: 'enseignant' } },
     { path: '/prof/salles', component: () => import('@/views/enseignant/Salles.vue'), meta: { connecte: true, role: 'enseignant' } },
     { path: '/prof/signalement', component: () => import('@/views/enseignant/Signalement.vue'), meta: { connecte: true, role: 'enseignant' } },

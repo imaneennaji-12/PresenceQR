@@ -6,6 +6,7 @@ import i from './icones.js'
 import { lirePreferences } from './preferences.js'
 import './admin.css'
 import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { useLangue } from '@/composables/langue.js'
 
 defineProps({ titre: { type: String, required: true } })
@@ -54,7 +55,9 @@ onUnmounted(() => clearInterval(minuterie))
 
 const nom = ref('')
 const liens = {
+  'Journal d’audit': '/admin/journal',
   Paramètres: '/admin/parametres',
+  'Salles et signalements': '/admin/salles',
   Rapports: '/admin/rapports',
   Groupes: '/admin/groupes',
   Modules: '/admin/modules',
@@ -80,6 +83,8 @@ const menuCampus = [
   ['modules', 'Modules'],
   ['groupes', 'Groupes'],
   ['rapports', 'Rapports'],
+  ['livre', 'Journal d’audit'],
+  ['groupes', 'Salles et signalements'],
   ['params', 'Paramètres'],
 ]
 
@@ -202,6 +207,7 @@ async function deconnexion() {
         </div>
 
         <LanguageSwitch />
+        <ThemeSwitch />
 
         <span class="date">
           <svg viewBox="0 0 24 24"><path :d="i.calendrier" /></svg>

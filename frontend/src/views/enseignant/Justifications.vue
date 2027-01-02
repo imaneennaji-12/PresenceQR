@@ -1,8 +1,11 @@
 <script setup>
+import { useLangue } from '@/composables/langue'
 import { ref, computed, onMounted } from 'vue'
 import EnseignantLayout from './EnseignantLayout.vue'
 import campusGroupes from '@/assets/admin/campus-groupes.jpg'
 import i from './icones.js'
+
+const { tr, locale } = useLangue()
 
 defineOptions({ name: 'JustificationsEnseignant' })
 
@@ -41,7 +44,7 @@ async function chargerSeances() {
     if (!rep.ok) throw new Error()
     seances.value = await rep.json()
   } catch {
-    erreur.value = 'Impossible de charger les séances.'
+    erreur.value = tr(`Impossible de charger les séances.`)
   }
 }
 
@@ -55,7 +58,7 @@ async function chargerJustifications() {
     justifications.value = (await rep.json()).justifications ?? []
   } catch {
     justifications.value = []
-    erreur.value = 'Impossible de charger les justifications.'
+    erreur.value = tr(`Impossible de charger les justifications.`)
   } finally {
     chargement.value = false
   }
@@ -67,8 +70,7 @@ function afficher() {
 }
 
 async function traiter(j, statut) {
-  const action = statut === 'acceptee' ? 'accepter' : 'refuser'
-  if (!window.confirm(`Voulez-vous vraiment ${action} cette justification ?`)) return
+  if (!window.confirm(`${tr(statut === 'acceptee' ? 'Accepter' : 'Refuser')} ?`)) return
 
   traitement.value = j.id_justification
   erreur.value = ''
@@ -80,28 +82,28 @@ async function traiter(j, statut) {
       body: JSON.stringify({ statut, commentaire: commentaires.value[j.id_justification] || '' }),
     })
     const data = await rep.json()
-    if (!rep.ok) throw new Error(data.message || 'Traitement impossible.')
+    if (!rep.ok) throw new Error(data.message || tr(`Traitement impossible.`))
     await chargerJustifications()
     succes.value = data.message
   } catch (e) {
-    erreur.value = e.message || 'Une erreur est survenue.'
+    erreur.value = e.message || tr(`Une erreur est survenue.`)
   } finally {
     traitement.value = null
   }
 }
 
-const dateFormatee = (date) => (date ? new Date(date).toLocaleString('fr-FR') : '—')
+const dateFormatee = (date) => (date ? new Date(date).toLocaleString(locale.value) : '—')
 
 onMounted(chargerSeances)
 </script>
 
 <template>
-  <EnseignantLayout titre="Justifications">
+  <EnseignantLayout :titre="tr(`Justifications`)">
     <main>
       <section class="ens-banner" :style="{ backgroundImage: `url(${campusGroupes})` }">
         <div>
-          <h2>Gestion des justifications</h2>
-          <p>Consultez et traitez les demandes de justification d’absence de vos séances.</p>
+          <h2>{{ tr(`Gestion des justifications`) }}</h2>
+          <p>{{ tr(`Consultez et traitez les demandes de justification d’absence de vos séances.`) }}</p>
         </div>
       </section>
 
@@ -112,7 +114,7 @@ onMounted(chargerSeances)
           </span>
           <div class="kpi-corps">
             <strong>{{ statistiques.attente }}</strong>
-            <span class="kpi-label">En attente</span>
+            <span class="kpi-label">{{ tr(`En attente`) }}</span>
           </div>
         </article>
 
@@ -122,7 +124,7 @@ onMounted(chargerSeances)
           </span>
           <div class="kpi-corps">
             <strong>{{ statistiques.acceptees }}</strong>
-            <span class="kpi-label">Acceptées</span>
+            <span class="kpi-label">{{ tr(`Acceptées`) }}</span>
           </div>
         </article>
 
@@ -132,7 +134,7 @@ onMounted(chargerSeances)
           </span>
           <div class="kpi-corps">
             <strong>{{ statistiques.refusees }}</strong>
-            <span class="kpi-label">Refusées</span>
+            <span class="kpi-label">{{ tr(`Refusées`) }}</span>
           </div>
         </article>
       </section>
@@ -140,22 +142,22 @@ onMounted(chargerSeances)
       <section class="bloc">
         <div class="tete">
           <div>
-            <h2>Sélectionner une séance</h2>
-            <p class="sous">Choisissez une séance pour consulter ses demandes.</p>
+            <h2>{{ tr(`Sélectionner une séance`) }}</h2>
+            <p class="sous">{{ tr(`Choisissez une séance pour consulter ses demandes.`) }}</p>
           </div>
         </div>
         <form class="ens-form-ligne" @submit.prevent="afficher">
           <label>
-            Séance
+            {{ tr(`Séance`) }}
             <select v-model="seance" required>
-              <option value="" disabled>Choisir une séance</option>
+              <option value="" disabled>{{ tr(`Choisir une séance`) }}</option>
               <option v-for="s in seances" :key="s.id" :value="String(s.id)">
-                {{ s.nom }} ({{ new Date(s.debut).toLocaleDateString('fr-FR') }})
+                {{ s.nom }} ({{ new Date(s.debut).toLocaleDateString(locale) }})
               </option>
             </select>
           </label>
           <button type="submit" :disabled="chargement || !seance">
-            {{ chargement ? 'Chargement...' : 'Afficher' }}
+            {{ chargement ? tr(`Chargement...`) : tr(`Afficher`) }}
           </button>
         </form>
       </section>
@@ -166,8 +168,8 @@ onMounted(chargerSeances)
       <section v-if="seance" class="bloc">
         <div class="tete">
           <div>
-            <h2>Demandes de justification</h2>
-            <p class="sous tabular">{{ justifications.length }} demande(s)</p>
+            <h2>{{ tr(`Demandes de justification`) }}</h2>
+            <p class="sous tabular">{{ justifications.length }} {{ tr(`demande(s)`) }}</p>
           </div>
         </div>
 
@@ -179,35 +181,35 @@ onMounted(chargerSeances)
             :class="{ plein: filtre === f.valeur }"
             @click="filtre = f.valeur"
           >
-            {{ f.texte }}
+            {{ tr(f.texte) }}
           </button>
         </div>
 
-        <p v-if="chargement" class="vide">Chargement des demandes...</p>
-        <p v-else-if="!listeFiltree.length" class="vide">Aucune demande dans cette catégorie.</p>
+        <p v-if="chargement" class="vide">{{ tr(`Chargement des demandes...`) }}</p>
+        <p v-else-if="!listeFiltree.length" class="vide">{{ tr(`Aucune demande dans cette catégorie.`) }}</p>
 
         <div v-else class="demande-liste">
           <div v-for="j in listeFiltree" :key="j.id_justification" class="demande" :class="j.statut">
             <div class="demande-tete">
               <strong>{{ j.nom_etudiant }}</strong>
               <span class="etat" :class="j.statut">
-                {{ libelles[j.statut] }}
+                {{ tr(libelles[j.statut]) }}
               </span>
             </div>
 
             <p>{{ j.motif }}</p>
-            <small class="tabular">Déposée le : {{ dateFormatee(j.date_depot) }}</small>
+            <small class="tabular">{{ tr(`Déposée le :`) }} {{ dateFormatee(j.date_depot) }}</small>
 
             <div v-if="j.commentaire_enseignant" class="reponse">
-              <strong>Commentaire :</strong> {{ j.commentaire_enseignant }}
+              <strong>{{ tr(`Commentaire :`) }}</strong> {{ j.commentaire_enseignant }}
             </div>
 
             <div v-if="j.statut === 'en_attente'" class="reponse">
               <label>
-                Commentaire de l'enseignant (facultatif)
+                {{ tr(`Commentaire de l'enseignant (facultatif)`) }}
                 <textarea
                   v-model="commentaires[j.id_justification]"
-                  placeholder="Ajouter une remarque..."
+                  :placeholder="tr(`Ajouter une remarque...`)"
                   rows="3"
                   maxlength="1000"
                 ></textarea>
@@ -219,13 +221,13 @@ onMounted(chargerSeances)
                 <svg class="ico" style="width: 0.9rem; height: 0.9rem" viewBox="0 0 24 24">
                   <path :d="i.check" />
                 </svg>
-                Accepter
+                {{ tr(`Accepter`) }}
               </button>
               <button class="danger btn-sm" :disabled="traitement !== null" @click="traiter(j, 'refusee')">
                 <svg class="ico" style="width: 0.9rem; height: 0.9rem" viewBox="0 0 24 24">
                   <path :d="i.xCircle" />
                 </svg>
-                Refuser
+                {{ tr(`Refuser`) }}
               </button>
             </div>
           </div>

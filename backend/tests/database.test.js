@@ -61,16 +61,16 @@ describe("Règles garanties par la base", () => {
 // it.fails : on sait que ça ne marche pas encore. Une fois corrigé,
 // le test passera au rouge : remplacez alors it.fails par it.
 describe("Problèmes connus, à corriger", () => {
-  it.fails("P1-S12 : le journal ne doit pas pouvoir être vidé (TRUNCATE)", async () => {
+  it("P1-S12 : le journal ne doit pas pouvoir être vidé (TRUNCATE)", async () => {
     await expect(viderJournal()).rejects.toThrow();
   });
 
-  it.fails("P1-F03 : un compte sans rôle précisé doit être étudiant", async () => {
+  it("P1-F03 : un compte sans rôle précisé doit être étudiant", async () => {
     groupeCommun = await creerGroupe();
     expect((await sansRole()).role).toBe("etudiant");
   });
 
-  it.fails("P1-F38 : un nouveau compte doit changer son mot de passe", async () => {
+  it("P1-F38 : un nouveau compte doit changer son mot de passe", async () => {
     groupeCommun = await creerGroupe();
     const u = await un(
       `INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role, id_groupe)
@@ -79,7 +79,7 @@ describe("Problèmes connus, à corriger", () => {
     expect(u.doit_changer_mot_de_passe).toBe(true);
   });
 
-  it.fails("deux comptes ne doivent pas différer seulement par les majuscules", async () => {
+  it("deux comptes ne doivent pas différer seulement par les majuscules", async () => {
     const u = await creerUtilisateur({ role: "enseignant" });
     await expect(
       pool.query(`INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role)

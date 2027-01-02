@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logoEnsa from '@/assets/etudiant/logo-ensa.png'
 import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { useLangue } from '@/composables/langue'
 import i from './icones.js'
 import './etudiant.css'
@@ -203,6 +204,7 @@ async function deconnexion() {
         </div>
 
         <LanguageSwitch />
+        <ThemeSwitch />
 
         <span class="etu-date-pill">
           <svg class="ico" style="width: 0.95rem; height: 0.95rem" viewBox="0 0 24 24">

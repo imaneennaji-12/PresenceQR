@@ -1,7 +1,6 @@
 <script setup>
-defineOptions({
-  name: 'LoginPage',
-})
+defineOptions({ name: 'LoginPage' })
+import { useTheme } from '@/composables/theme'
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { accueils } from '@/router'
@@ -18,7 +17,7 @@ const voir = ref(false)
 const chargement = ref(false)
 const erreur = ref('')
 const succes = ref('')
-const modeSombre = ref(false)
+const { sombre: modeSombre } = useTheme()
 const champs = reactive({ email: '', mdp: '' })
 const fenetre = ref(null)
 const annee = new Date().getFullYear()
@@ -170,8 +169,15 @@ async function seConnecter() {
     if (r.ok) {
       const u = await r.json()
       const q = route.query.retour
-      const retour =
-        typeof q === 'string' && q.startsWith('/') && !q.startsWith('//') ? q : accueils[u.role]
+      const destinationDefaut = accueils[u.role] || '/login'
+      const retourValide =
+        typeof q === 'string' &&
+        q.startsWith('/') &&
+        !q.startsWith('//') &&
+        !q.includes('\\') &&
+        !/[\u0000-\u001f]/.test(q) &&
+        new URL(q, window.location.origin).origin === window.location.origin
+      const retour = retourValide ? q : destinationDefaut
       router.push(u.doitChanger ? { path: '/mot-de-passe', query: { retour } } : retour)
     } else if (r.status === 401) erreur.value = 'err401'
     else if (r.status === 429) erreur.value = 'err429'

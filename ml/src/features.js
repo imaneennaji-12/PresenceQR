@@ -3,8 +3,15 @@ export const FEATURES = ['taux_recent', 'taux_global', 'absences_consecutives', 
 export const MIN_HISTORY = 3
 export const WINDOW = 5
 
+// PostgreSQL renvoie des objets Date : on les met au format AAAA-MM-JJTHH:MM (heure locale)
+function texteDate(d) {
+  if (!(d instanceof Date)) return d
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
 /** history : [true|false] (présent ou non), du plus ancien au plus récent, AVANT la séance visée. */
 export function computeFeatures(history, dateHeureDebut) {
+  dateHeureDebut = texteDate(dateHeureDebut)
   const heureDebut = dateHeureDebut.slice(11, 16) // format AAAA-MM-JJTHH:MM, heure locale
   if (history.length < MIN_HISTORY) return null // « historique insuffisant »
   const rate = (h) => h.filter(Boolean).length / h.length
@@ -23,8 +30,8 @@ export function computeFeatures(history, dateHeureDebut) {
 export function featuresFromEntities(sessions, presences, idEtudiant, cible) {
   const venues = new Set(presences.filter((p) => p.id_etudiant === idEtudiant).map((p) => p.id_session))
   const history = sessions
-    .filter((s) => s.id_groupe === cible.id_groupe && s.statut === 'CLOTUREE' && s.date_heure_debut < cible.date_heure_debut)
-    .sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
+    .filter((s) => s.id_groupe === cible.id_groupe && String(s.statut).toUpperCase() === 'CLOTUREE' && texteDate(s.date_heure_debut) < texteDate(cible.date_heure_debut))
+    .sort((a, b) => texteDate(a.date_heure_debut).localeCompare(texteDate(b.date_heure_debut)))
     .map((s) => venues.has(s.id_session)) // PRESENT et RETARD comptent comme présent
   return computeFeatures(history, cible.date_heure_debut)
 }

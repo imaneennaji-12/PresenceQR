@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import logoEnsa from '@/assets/logo_ensa.png'
 import LanguageSwitch from '@/components/LanguageSwitch.vue'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { useLangue } from '@/composables/langue'
 import i from './icones.js'
 import './enseignant.css'
@@ -23,6 +24,9 @@ const navigation = [
   { to: '/prof/seance', label: 'Nouvelle séance', icone: 'plus' },
   { to: '/prof/bilan', label: "Bilan d'assiduité", icone: 'bilan' },
   { to: '/prof/justifications', label: 'Justifications', icone: 'fichier' },
+  { to: '/prof/salles', label: 'Salles libres', icone: 'calendrier' },
+  { to: '/prof/signalement', label: 'Signaler un problème', icone: 'fichier' },
+  { to: '/prof/mot-de-passe', label: 'Changer le mot de passe', icone: 'cle' },
 ]
 
 const fermerAvecEchap = (e) => {
@@ -113,6 +117,7 @@ async function deconnexion() {
         </div>
 
         <LanguageSwitch />
+        <ThemeSwitch />
 
         <span class="ens-date">
           <svg class="ico" viewBox="0 0 24 24"><path :d="i.calendrier" /></svg>

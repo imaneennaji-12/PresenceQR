@@ -7,7 +7,7 @@ import { exigerRole } from "../middlewares/role.middleware.js";
 import { predictSession } from "../../../ml/src/predict.js";
 
 const router = Router();
-const DUREE_QR = 30_000;
+const DUREE_QR = 60_000;
 // À adapter aux valeurs exactes acceptées par la colonne "statut"
 const STATUT = { PLANIFIEE: "brouillon", OUVERTE: "ouverte", CLOTUREE: "cloturee" };
 
@@ -123,9 +123,93 @@ router.post("/", async (req, res) => {
   res.status(201).json({ id: rows[0].id_session });
 });
 
+// Salles : une salle est occupée si une séance non clôturée l'utilise sur le même créneau.
+// Le professeur ne voit que « libre » ou « occupée », jamais la séance d'un collègue.
+const CHEVAUCHE = `o.statut <> 'cloturee'
+  AND o.date_heure_debut < $2
+  AND o.date_heure_fin + make_interval(mins => o.delai_grace_minutes) > $1`;
+
+router.get("/salles", async (req, res) => {
+  const choix = String(req.query.seance ?? "");
+  let debut = new Date(), fin = new Date(Date.now() + 60_000), exclue = 0;
+  if (choix) {
+    if (!/^\d{1,9}$/.test(choix)) return res.status(404).json({ message: "Séance introuvable" });
+    const s = await pool.query(
+      `SELECT date_heure_debut AS debut,
+              date_heure_fin + make_interval(mins => delai_grace_minutes) AS fin
+       FROM seances WHERE id_session = $1 AND id_enseignant = $2 AND statut <> 'cloturee'`,
+      [choix, req.idEnseignant]
+    );
+    if (!s.rowCount) return res.status(404).json({ message: "Séance introuvable" });
+    ({ debut, fin } = s.rows[0]);
+    exclue = choix;
+  }
+  const { rows } = await pool.query(
+    `SELECT sa.id_salle AS id, sa.nom_salle AS nom, NOT EXISTS (
+       SELECT 1 FROM seances o WHERE o.id_salle = sa.id_salle AND o.id_session <> $3 AND ${CHEVAUCHE}
+     ) AS libre
+     FROM salles sa WHERE sa.est_active ORDER BY sa.nom_salle`,
+    [debut, fin, exclue]
+  );
+  const miennes = await pool.query(
+    `SELECT s.id_session AS id, s.nom_session AS nom, s.date_heure_debut AS debut,
+            s.id_salle, sa.nom_salle AS salle
+     FROM seances s LEFT JOIN salles sa ON sa.id_salle = s.id_salle
+     WHERE s.id_enseignant = $1 AND s.statut <> 'cloturee' ORDER BY s.date_heure_debut`,
+    [req.idEnseignant]
+  );
+  res.json({ salles: rows, seances: miennes.rows });
+});
+
 router.param("id", (req, res, next, id) => {
   if (!/^\d{1,9}$/.test(id)) return res.status(404).json({ message: "Séance introuvable" });
   next();
+});
+
+// Choisir ou changer la salle d'une de ses séances, avec journal d'audit
+router.put("/:id/salle", async (req, res) => {
+  const idSalle = Number(req.body?.id_salle);
+  if (!Number.isSafeInteger(idSalle) || idSalle <= 0) return res.status(400).json({ message: "Salle invalide" });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const refuser = async (statut, message) => {
+      await client.query("ROLLBACK");
+      res.status(statut).json({ message });
+    };
+    // Le verrou sur la salle empêche deux professeurs de la prendre en même temps
+    const salle = await client.query(
+      "SELECT nom_salle FROM salles WHERE id_salle = $1 AND est_active FOR UPDATE", [idSalle]);
+    if (!salle.rowCount) return await refuser(404, "Salle introuvable");
+    const seance = await client.query(
+      `SELECT id_salle, date_heure_debut AS debut,
+              date_heure_fin + make_interval(mins => delai_grace_minutes) AS fin
+       FROM seances WHERE id_session = $1 AND id_enseignant = $2 AND statut <> 'cloturee'
+       FOR UPDATE`,
+      [req.params.id, req.idEnseignant]
+    );
+    if (!seance.rowCount) return await refuser(404, "Séance introuvable");
+    const { debut, fin, id_salle: avant } = seance.rows[0];
+    const prise = await client.query(
+      `SELECT 1 FROM seances o WHERE o.id_salle = $3 AND o.id_session <> $4 AND ${CHEVAUCHE}`,
+      [debut, fin, idSalle, req.params.id]
+    );
+    if (prise.rowCount) return await refuser(409, "Salle déjà occupée sur ce créneau");
+    await client.query("UPDATE seances SET id_salle = $1 WHERE id_session = $2", [idSalle, req.params.id]);
+    await client.query(
+      `INSERT INTO journal_audit (id_auteur, action, table_concernee,
+         enregistrement_id, ancienne_valeur, nouvelle_valeur)
+       VALUES ($1, 'CHANGEMENT_SALLE', 'seances', $2, $3, $4)`,
+      [req.idEnseignant, req.params.id, { id_salle: avant }, { id_salle: idSalle }]
+    );
+    await client.query("COMMIT");
+    res.json({ message: `Salle enregistrée : ${salle.rows[0].nom_salle}` });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 });
 
 function changerStatut(avant, apres) {
@@ -151,6 +235,13 @@ router.get("/:id/qr", async (req, res) => {
     [id, req.idEnseignant, STATUT.OUVERTE]
   );
   if (!seance.rowCount) return res.status(409).json({ message: "Séance non ouverte ou terminée" });
+
+  // Pas de QR code ni de code court (donc pas de pointage) trop tôt
+  const tropTot = await pool.query(
+    "SELECT 1 FROM seances WHERE id_session = $1 AND NOW() < date_heure_debut - INTERVAL '15 minutes'", [id]);
+  if (tropTot.rowCount) {
+    return res.status(409).json({ message: "La séance n'a pas commencé : le QR code sera disponible 15 minutes avant." });
+  }
 
   let s = secrets.get(id);
   if (!s || Date.now() >= s.expire) {

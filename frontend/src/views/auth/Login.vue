@@ -1,4 +1,5 @@
 <script setup>
+import { useTheme } from '@/composables/theme'
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { accueils } from '@/router'
@@ -15,7 +16,7 @@ const voir = ref(false)
 const chargement = ref(false)
 const erreur = ref('')
 const succes = ref('')
-const modeSombre = ref(false)
+const { sombre: modeSombre } = useTheme()
 const champs = reactive({ email: '', mdp: '' })
 const fenetre = ref(null)
 const annee = new Date().getFullYear()

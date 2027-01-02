@@ -1,0 +1,174 @@
+/* Mode sombre pour toutes les pages (la page de connexion a déjà le sien).
+   Actif quand <html> porte la classe "sombre". */
+html.sombre { color-scheme: dark; background: #171514; }
+html.sombre body { background: #171514; color: #f1ece7; }
+html.sombre .enseignant, html.sombre .etudiant, html.sombre .admin {
+  --bg: #171514; --surface: #221f1d; --surface-soft: #2a2623; --surface-muted: #36312d;
+  --line: #403a35; --line-strong: #544c45; --border: #403a35; --border-strong: #544c45;
+  --text: #f1ece7; --text-2: #d8d0c9; --muted: #b0a69e; --muted-soft: #928880;
+  --ink: #f1ece7; --ink-2: #d8d0c9; --ink-muted: #b0a69e; --ink-soft: #928880;
+  --brand-soft: #3a2a1f; --brand-border: #6a4630; --indigo-soft: #3a2a1f; --ensa-blue-soft: #1d2740; --ensa-blue-border: #35456b;
+  --ok: #6fd39b; --ok-text: #6fd39b; --ok-soft: #17301f; --ok-border: #2d5a3d;
+  --bad: #ff8f8f; --bad-soft: #3a1c1c; --bad-border: #6b3333; --warn: #f0a774; --warn-soft: #3a2a1f; --warn-border: #6a4630;
+}
+
+html.sombre .language-switch { border: 1px solid #403a35; background: rgba(42, 38, 35, 1); }
+html.sombre .language-switch button { color: #c3bab2; }
+html.sombre .language-switch button:hover { color: #f1ece7; }
+html.sombre .language-switch button[aria-pressed='true'] { background: rgba(34, 31, 29, 1); color: hsl(25 75% 70%); }
+html.sombre .sig { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
+html.sombre .sig select,
+html.sombre .sig textarea { border: 1px solid #403a35; background: rgba(34, 31, 29, 1); color: #f1ece7; }
+html.sombre .sig li { border-bottom: 1px solid #403a35; }
+html.sombre .sig-erreur { color: hsl(0 75% 70%); }
+html.sombre .sig-succes { color: #f1ece7; }
+html.sombre .plus { background: hsl(149 35% 18% / 1); color: #f1ece7; }
+html.sombre .edit { background: hsl(36 35% 18% / 1); color: #f1ece7; }
+html.sombre .moins { background: hsl(341 35% 18% / 1); color: hsl(339 75% 70%); }
+html.sombre .admin .logo-txt strong { color: #f1ece7; }
+html.sombre .admin .espace strong { color: #f1ece7; }
+html.sombre .admin nav button:hover:not(:disabled) { color: #f1ece7; }
+html.sombre .admin .avatar.ton-soft { color: #f1ece7; }
+html.sombre .admin .contenu > header { background: rgba(34, 31, 29, 0.96); }
+html.sombre .admin .header-titre strong { color: #f1ece7; }
+html.sombre .admin .header-logo-chip { background: rgba(34, 31, 29, 1); }
+html.sombre .admin .pastille-notif { border: 2px solid #403a35; }
+html.sombre .admin .banniere-actions .btn-verre { border: 1px solid #403a35; }
+html.sombre .admin .banniere-actions .btn-verre:hover { border-color: #403a35; }
+html.sombre .admin .page-banner-actions .secondaire { background: rgba(34, 31, 29, 1); border-color: #403a35; color: #f1ece7; }
+html.sombre .admin .kpi-icone { color: #d8d0c9; }
+html.sombre .admin .kpi-icone.neutral { color: #d8d0c9; }
+html.sombre .admin .kpi-corps strong { color: #f1ece7; }
+html.sombre .admin .bloc h2 { color: #f1ece7; }
+html.sombre .admin .graphe-tip { background: rgba(34, 31, 29, 1); color: #f1ece7; }
+html.sombre .admin .donut-centre strong { color: #f1ece7; }
+html.sombre .admin .legende-item strong { color: #f1ece7; }
+html.sombre .admin .acces-tuile { color: #f1ece7; }
+html.sombre .admin .recherche:focus-within { background: rgba(34, 31, 29, 1); }
+html.sombre .admin input:not([type='checkbox']):not([type='radio']):focus,
+html.sombre .admin select:focus,
+html.sombre .admin textarea:focus { background: rgba(34, 31, 29, 1); }
+html.sombre .admin tbody tr:hover { background: hsl(30 35% 18% / 1); }
+html.sombre .admin .personne strong { color: #f1ece7; }
+html.sombre .admin .actions button,
+html.sombre .admin .btn { background: rgba(34, 31, 29, 1); }
+html.sombre .admin .role-pill { color: #d8d0c9; }
+html.sombre .admin .role-pill.administrateur { background: rgba(54, 49, 45, 1); color: #f1ece7; }
+html.sombre .admin .taux { color: #f1ece7; }
+html.sombre .admin .module .code { color: #d8d0c9; }
+html.sombre .admin .module h3 { color: #f1ece7; }
+html.sombre .admin .formulaire label { color: #f1ece7; }
+html.sombre .admin fieldset.choix legend { color: #f1ece7; }
+html.sombre .admin dialog h2 { color: #f1ece7; }
+html.sombre .admin dialog label { color: #f1ece7; }
+html.sombre .admin dialog dd { color: #f1ece7; }
+html.sombre .admin .resultat h3 { color: #f1ece7; }
+html.sombre .admin .resultat code { background: rgba(34, 31, 29, 1); color: #f1ece7; }
+html.sombre .admin dialog .notif button { background: rgba(34, 31, 29, 1); }
+html.sombre .admin dialog .fermer { border: 1px solid #403a35; }
+html.sombre .admin .assiduite h3 { color: #f1ece7; }
+html.sombre .admin .anneau div { background: rgba(34, 31, 29, 1); }
+html.sombre .admin .anneau strong { color: #f1ece7; }
+html.sombre .admin .resume li strong { color: #f1ece7; }
+html.sombre .admin .par-module strong { color: #f1ece7; }
+html.sombre .admin .seance-jour strong { color: #f1ece7; }
+@media (max-width: 960px) { html.sombre .admin .titre-nav { color: #f1ece7; } }
+@media (max-width: 960px) { html.sombre .admin .titre-nav button,
+html.sombre .admin .burger { color: #f1ece7; } }
+html.sombre .secure-brand { color: #f1ece7; }
+html.sombre .secure-intro { color: #f1ece7; }
+html.sombre .secure-note { color: #f1ece7; }
+html.sombre .secure-card h2 { color: #f1ece7; }
+html.sombre .secure-field { background: rgba(34, 31, 29, 1); }
+html.sombre .secure-error { border: 1px solid #403a35; background: rgba(42, 38, 35, 1); color: hsl(7 75% 70%); }
+html.sombre .auth-page { background: radial-gradient(circle at 10% 35%, hsl(267 35% 18% / 1), transparent 45%),
+    radial-gradient(circle at 80% 85%, hsl(276 35% 18% / 1), transparent 40%), rgba(42, 38, 35, 1); color: #f1ece7; }
+html.sombre .auth-carte { background: rgba(34, 31, 29, 1); }
+html.sombre .auth-carte p { color: #c3bab2; }
+html.sombre .auth-carte input { border: 1px solid #403a35; background: rgba(34, 31, 29, 1); }
+html.sombre .auth-carte p.auth-erreur { color: hsl(349 75% 70%); }
+html.sombre .auth-carte a { color: hsl(266 75% 70%); }
+html.sombre .mdp-prof { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
+html.sombre .mdp-prof input { border: 1px solid #403a35; }
+html.sombre .mdp-erreur { color: hsl(0 75% 70%); }
+html.sombre .mdp-succes { color: #f1ece7; }
+html.sombre .enseignant button:hover:not(:disabled),
+html.sombre .enseignant .bouton:hover { color: #f1ece7; }
+html.sombre .enseignant .ens-logo-txt strong { color: #f1ece7; }
+html.sombre .enseignant .ens-espace strong { color: #f1ece7; }
+html.sombre .enseignant aside nav a:hover { color: #f1ece7; }
+html.sombre .enseignant header.ens-topbar { background: rgba(34, 31, 29, 0.96); }
+html.sombre .enseignant .ens-header-titre strong { color: #f1ece7; }
+html.sombre .enseignant .ens-logo-chip { background: rgba(34, 31, 29, 1); }
+html.sombre .enseignant .ens-hero-actions .btn-verre { border: 1px solid #403a35; }
+html.sombre .enseignant .ens-hero-actions .btn-verre:hover { border-color: #403a35; }
+html.sombre .enseignant .kpi-icone { color: #d8d0c9; }
+html.sombre .enseignant .kpi-corps strong { color: #f1ece7; }
+html.sombre .enseignant .bloc h2 { color: #f1ece7; }
+html.sombre .enseignant label { color: #f1ece7; }
+html.sombre .enseignant input:focus,
+html.sombre .enseignant select:focus,
+html.sombre .enseignant textarea:focus { background: rgba(34, 31, 29, 1); }
+html.sombre .enseignant tbody tr:hover { background: hsl(30 35% 18% / 1); }
+html.sombre .enseignant td a { color: #f1ece7; }
+html.sombre .enseignant .scan h1 { color: #f1ece7; }
+html.sombre .enseignant .qr-cadre { background: rgba(34, 31, 29, 1); }
+html.sombre .enseignant .code { color: #f1ece7; }
+html.sombre .enseignant .presences-tete strong { color: #f1ece7; }
+html.sombre .enseignant .colonne { color: #f1ece7; }
+html.sombre .enseignant .seuil-liste li { color: #f1ece7; }
+html.sombre .enseignant .demande-tete strong { color: #f1ece7; }
+@media (max-width: 960px) { html.sombre .enseignant .ens-titre-nav { color: #f1ece7; } }
+@media (max-width: 960px) { html.sombre .enseignant .ens-titre-nav button,
+html.sombre .enseignant .ens-burger { color: #f1ece7; } }
+html.sombre .etudiant .etu-brand-txt strong { color: #f1ece7; }
+html.sombre .etudiant nav button:hover { color: #f1ece7; }
+html.sombre .etudiant .etu-me:hover { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant header.etu-topbar { background: rgba(34, 31, 29, 0.9); }
+html.sombre .etudiant .etu-top-title strong { color: #f1ece7; }
+html.sombre .etudiant .etu-icon-btn { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-notif-count { border: 2px solid #403a35; }
+html.sombre .etudiant .btn { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .btn:hover { color: #f1ece7; }
+html.sombre .etudiant .btn-ghost { border: 1px solid #403a35; }
+html.sombre .etudiant .btn-white { background: rgba(34, 31, 29, 1); color: #f1ece7; border: 1px solid #403a35; }
+html.sombre .etudiant .btn-white:hover { background: hsl(24 35% 18% / 1); color: hsl(23 75% 70%); }
+html.sombre .etudiant .etu-live-bar { background: linear-gradient(90deg, hsl(24 35% 18% / 1) 0%, rgba(34, 31, 29, 1) 100%); }
+html.sombre .etudiant .etu-live-left strong { color: #f1ece7; }
+html.sombre .etudiant .etu-kpi-val { color: #f1ece7; }
+html.sombre .etudiant .etu-card-head h2 { color: #f1ece7; }
+html.sombre .etudiant .etu-donut-center strong { color: #f1ece7; }
+html.sombre .etudiant .etu-legend-row strong { color: #f1ece7; }
+html.sombre .etudiant .etu-feed-item:hover { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-feed-meta strong { color: #f1ece7; }
+html.sombre .etudiant .etu-bento-btn:hover { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-bento-btn strong { color: #f1ece7; }
+html.sombre .etudiant .etu-page-head h1 { color: #f1ece7; }
+html.sombre .etudiant input:focus,
+html.sombre .etudiant select:focus,
+html.sombre .etudiant textarea:focus { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-code-input { background: rgba(34, 31, 29, 1); color: #f1ece7; }
+html.sombre .etudiant .etu-tabs button:hover { color: #f1ece7; }
+html.sombre .etudiant .etu-tabs button.actif { background: rgba(34, 31, 29, 1); color: #f1ece7; }
+html.sombre .etudiant .etu-filter-select { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant td { border-bottom: 1px solid #403a35; }
+html.sombre .etudiant tbody tr:hover { background: rgba(42, 38, 35, 1); }
+html.sombre .etudiant td strong { color: #f1ece7; }
+html.sombre .etudiant .etu-empty strong { color: #f1ece7; }
+html.sombre .etudiant .etu-trust-row strong { color: #f1ece7; }
+html.sombre .etudiant .etu-kv-row dd { color: #f1ece7; }
+html.sombre .etudiant .etu-req-head strong { color: #f1ece7; }
+html.sombre .etudiant .etu-reply { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-reply strong { color: #f1ece7; }
+html.sombre .etudiant .etu-id-avatar { border: 2px solid #403a35; }
+html.sombre .etudiant .etu-id-tag { border: 1px solid #403a35; }
+html.sombre .etudiant .etu-id-right { border: 1px solid #403a35; }
+html.sombre .etudiant .etu-id-right img { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-skeleton { background: linear-gradient(90deg, rgba(54, 49, 45, 1) 25%, rgba(42, 38, 35, 1) 50%, rgba(54, 49, 45, 1) 75%); }
+html.sombre .etudiant dialog { background: rgba(34, 31, 29, 1); }
+html.sombre .etudiant .etu-dlg-head h2 { color: #f1ece7; }
+html.sombre .etudiant .etu-notif-item strong { color: #f1ece7; }
+
+/* champs de saisie et fenêtres */
+html.sombre input:not([type=checkbox]):not([type=radio]), html.sombre select, html.sombre textarea { background-color: #2a2623; color: #f1ece7; border-color: #544c45; }
+html.sombre dialog { background: #221f1d; color: #f1ece7; }

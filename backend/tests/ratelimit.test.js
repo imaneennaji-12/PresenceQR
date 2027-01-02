@@ -11,4 +11,7 @@ it("P1-S16 : bloque après 10 échecs de connexion", async () => {
     request(app).post("/api/auth/login").send({ email: "x@test.local", motDePasse: "faux" });
   for (let i = 0; i < 10; i++) expect((await essai()).status).toBe(401);
   expect((await essai()).status).toBe(429);
+  // un autre compte n'est pas bloqué par les erreurs du premier
+  const autre = await request(app).post("/api/auth/login").send({ email: "y@test.local", motDePasse: "faux" });
+  expect(autre.status).toBe(401);
 }, 30000);

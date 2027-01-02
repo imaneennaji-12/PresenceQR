@@ -20,6 +20,7 @@ import { ecrireCampus, lireCampus } from './controllers/campus.controller.js'
 import { assiduite } from './controllers/assiduite.controller.js'
 
 import { journal } from './controllers/audit.controller.js'
+import * as sa from './controllers/salles.controller.js'
 
 const router = Router()
 router.use(exigerConnexion, exigerRole('administrateur'))
@@ -31,6 +32,11 @@ router.use((req, res, next) => {
 router.param('id', (req, res, next, id) =>
   /^\d{1,18}$/.test(id) ? next() : res.status(400).json({ message: 'Identifiant invalide' }))
 router.get('/tableau-de-bord', tableauDeBord)
+router.get('/salles', sa.listerSalles)
+router.post('/salles', sa.ajouterSalle)
+router.patch('/salles/:id', sa.activerSalle)
+router.get('/signalements', sa.listerSignalements)
+router.patch('/signalements/:id', sa.resoudreSignalement)
 router.get('/utilisateurs', u.lister)
 router.post('/utilisateurs', u.ajouter)
 router.patch('/utilisateurs/:id', u.modifier)

@@ -1,4 +1,5 @@
 export default {
+  'Salles et signalements': 'Rooms and reports',
   "Tableau de bord": "Dashboard",
   "Utilisateurs": "Users",
   "Étudiants": "Students",

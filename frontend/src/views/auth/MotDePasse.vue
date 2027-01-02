@@ -1,4 +1,5 @@
 <script setup>
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import logoEnsa from '@/assets/logo_ensa.png'
@@ -32,6 +33,7 @@ async function valider() {
 
 <template>
   <main class="secure-page">
+    <ThemeSwitch class="theme-flottant" />
     <header class="secure-header">
       <div class="secure-brand" aria-label="PrésenceQR">
         <span class="secure-mark" aria-hidden="true">

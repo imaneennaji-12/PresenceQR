@@ -6,6 +6,7 @@ import seancesRoutes from "./routes/seances.routes.js";
 import brancherAuth from "./auth/auth.setup.js";
 import adminRoutes from "./interfaces/admin/admin.routes.js";
 import etudiantRoutes from "./interfaces/etudiant/etudiant.routes.js";
+import signalementsRoutes from "./routes/signalements.routes.js";
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.use("/api/health", healthRoutes);
 app.use("/api/seances", seancesRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/etudiant", etudiantRoutes);
+app.use("/api/signalements", signalementsRoutes);
 
 // Gestionnaire d'erreurs global
 app.use((err, req, res, next) => {

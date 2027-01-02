@@ -1,4 +1,5 @@
 export default {
+  cle: 'M8 20a5 5 0 100-10 5 5 0 000 10zM11.5 11.5L20 3M16 7l3 3',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 17l2 2 4-5',
   calendrier: 'M4 6h16v14H4zM4 10h16M8 3v3M16 3v3',
   plus: 'M12 5v14M5 12h14',

@@ -40,6 +40,11 @@ const router = createRouter({
       meta: { connecte: true, role: 'administrateur' },
     },
     {
+      path: '/admin/journal',
+      component: () => import('@/views/admin/Journal.vue'),
+      meta: { connecte: true, role: 'administrateur' },
+    },
+    {
       path: '/admin/rapports',
       component: () => import('@/views/admin/Rapports.vue'),
       meta: { connecte: true, role: 'administrateur' },
